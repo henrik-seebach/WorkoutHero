@@ -21,7 +21,7 @@ List<String> demoImagesFor(Exercise e) {
   final base = e.name.replaceAllMapped(RegExp(r'[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
   final count = switch (e) {
     Exercise.plank => 1,
-    Exercise.burpees => 3,
+    Exercise.burpees => 4,
     _ => 2,
   };
   return [for (var i = 1; i <= count; i++) 'assets/exercise_images/${base}_$i.png'];
