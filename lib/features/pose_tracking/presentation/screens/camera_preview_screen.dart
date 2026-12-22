@@ -583,7 +583,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    _C.light = _manual && !ThemeController.isDark.value;
+    _C.light = !ThemeController.isDark.value;
     Widget scaffold;
 
     if (!_initialized || (!_manual && _controller == null)) {
@@ -1441,8 +1441,7 @@ class _RoundButton extends StatelessWidget {
 }
 
 
-/// Farben des Trainings-Bildschirms. Mit Kamera immer dunkel (Overlay auf dem
-/// Kamerabild), ohne Kamera passend zum gewählten Design.
+/// Farben des Trainings-Bildschirms, passend zum gewählten Design.
 class _C {
   static bool light = false;
 
