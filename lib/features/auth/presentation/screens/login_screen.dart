@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/supabase_config.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 import 'verify_email_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -68,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -79,16 +81,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [Colors.cyanAccent, Color(0xFF8E2DE2)],
+                    shaderCallback: (bounds) => LinearGradient(
+                      colors: [AppColors.cyan, Color(0xFF8E2DE2)],
                     ).createShader(bounds),
-                    child: const Text(
+                    child: Text(
                       'WORKOUT HERO',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: AppColors.text,
                         letterSpacing: 1.5,
                       ),
                     ),
@@ -97,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     t('Willkommen zurück', 'Welcome back'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 14),
+                    style: TextStyle(color: AppColors.t54, fontSize: 14),
                   ),
                   const SizedBox(height: 40),
                   _AuthField(
@@ -132,11 +134,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       child: _loading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 22,
                               height: 22,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white),
+                                  strokeWidth: 2, color: AppColors.text),
                             )
                           : Text(t('Anmelden', 'Log in'),
                               style: TextStyle(
@@ -153,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       child: Text(t('Passwort vergessen?', 'Forgot password?'),
-                          style: TextStyle(color: Colors.white54)),
+                          style: TextStyle(color: AppColors.t54)),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -167,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                       child: Text(
                         t('Noch kein Konto? Jetzt registrieren', 'No account yet? Sign up now'),
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: AppColors.t54),
                       ),
                     ),
                   ),
@@ -197,27 +199,11 @@ class _AuthField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
+  Widget build(BuildContext context) => AppTextField(
         controller: controller,
-        obscureText: obscure,
+        hint: hint,
+        icon: icon,
+        obscure: obscure,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white38, size: 20),
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+      );
 }

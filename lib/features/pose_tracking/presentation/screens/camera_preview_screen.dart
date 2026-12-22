@@ -74,7 +74,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
   /// Ohne Kamera (keine Berechtigung oder in den Einstellungen aus):
   /// kein Kamerabild, Reps werden per +/- selbst gezählt.
   bool _manual = false;
-  int _manualReps = 0;
+  int _manualLeft = 0;
+  int _manualRight = 0;
 
   /// Selbst zählen: ohne Kamera oder bei Übungen ohne Tracking (z.B. Burpees).
   bool get _countManually =>
@@ -132,18 +133,43 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     if (mounted) await _showCameraHintOnce();
   }
 
-  void _changeManual(int delta) {
-    if (_phase != _WorkoutPhase.active || _paused) return;
-    final next = (_manualReps + delta).clamp(0, 999);
-    if (next == _manualReps) return;
-    if (delta > 0) _playRepSound();
+  int get _manualReps => _isDual ? _manualLeft.clamp(0, _manualRight) : _manualLeft;
+
+  /// Ohne Kamera: Wiederholungen nach dem Satz eintragen.
+  Future<void> _enterManualReps() async {
+    if (_phase != _WorkoutPhase.active) return;
+    final target = widget.config.targetReps;
+    final result = await showModalBottomSheet<({int left, int right})>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF17171F),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => _RepEntrySheet(
+        isDual: _isDual,
+        left: _manualLeft > 0 ? _manualLeft : target,
+        right: _manualRight > 0 ? _manualRight : target,
+      ),
+    );
+    if (result == null || !mounted) return;
     setState(() {
-      _manualReps = next;
-      if (!_targetReachedThisSet && _manualReps >= widget.config.targetReps) {
+      _manualLeft = result.left;
+      _manualRight = _isDual ? result.right : 0;
+      if (!_targetReachedThisSet && _manualReps >= target) {
         _targetReachedThisSet = true;
         if (_isLastSet) _showMotivationPopup = true;
       }
     });
+  }
+
+  /// Satz abschließen. Ohne Kamera und ohne eingetragene Reps
+  /// erst den Eintrage-Dialog öffnen.
+  Future<void> _onFinishPressed() async {
+    if (_countManually && _manualLeft == 0 && _manualRight == 0) {
+      await _enterManualReps();
+      return;
+    }
+    _finishCurrentSet();
   }
 
   /// Einmaliger Hinweis vor der allerersten Übung.
@@ -238,7 +264,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     _smoothedRightAngle = null;
     _targetReachedThisSet = false;
     _showMotivationPopup = false;
-    _manualReps = 0;
+    _manualLeft = 0;
+    _manualRight = 0;
     _stopwatch
       ..reset()
       ..start();
@@ -278,9 +305,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
       leftReps = _stopwatch.elapsed.inSeconds;
       rightReps = 0;
     } else if (_countManually) {
-      // Bei Übungen mit zwei Seiten gilt die Zahl pro Seite
-      leftReps = _manualReps;
-      rightReps = _isDual ? _manualReps : 0;
+      leftReps = _manualLeft;
+      rightReps = _isDual ? _manualRight : 0;
     } else {
       leftReps = _leftCounter.reps;
       rightReps = _isDual ? _rightCounter.reps : 0;
@@ -677,15 +703,15 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                   left: 20,
                   right: 20,
                   child: _ManualCounter(
-                    value: _manualReps,
+                    left: _manualLeft,
+                    right: _manualRight,
                     isDual: _isDual,
                     hint: _manual
-                        ? t('Ohne Kamera: Tippe bei jeder Wiederholung auf +.',
-                            'Without camera: tap + for every rep.')
-                        : t('Für diese Übung gibt es noch kein automatisches Zählen. Tippe bei jeder Wiederholung auf +.',
-                            'No automatic counting for this exercise yet. Tap + for every rep.'),
-                    onMinus: () => _changeManual(-1),
-                    onPlus: () => _changeManual(1),
+                        ? t('Ohne Kamera: Trainiere ganz normal und trag danach deine Wiederholungen ein.',
+                            'Without camera: just train and enter your reps afterwards.')
+                        : t('Für diese Übung gibt es noch kein automatisches Zählen. Trag deine Wiederholungen nach dem Satz ein.',
+                            'No automatic counting for this exercise yet. Enter your reps after the set.'),
+                    onEnter: _enterManualReps,
                   ),
                 )
               else if (_isDual) ...[
@@ -863,11 +889,13 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _ActionButton(
-                              label: t('Übung beenden', 'Finish exercise'),
+                              label: _isLastSet
+                                  ? t('Zur Übersicht', 'To summary')
+                                  : t('Satz fertig', 'Set done'),
                               color: (_isLastSet && _targetReachedThisSet)
                                   ? Colors.green
                                   : Colors.orange,
-                              onTap: _finishCurrentSet,
+                              onTap: _onFinishPressed,
                             ),
                           ),
                         ],
@@ -1098,68 +1126,84 @@ class _ManualBackground extends StatelessWidget {
   }
 }
 
-/// Großer Zähler mit −/+ zum selbst Mitzählen.
+/// Ohne Kamera: zeigt die eingetragenen Reps und den Eintragen-Button.
 class _ManualCounter extends StatelessWidget {
-  final int value;
+  final int left;
+  final int right;
   final bool isDual;
   final String hint;
-  final VoidCallback onMinus;
-  final VoidCallback onPlus;
+  final VoidCallback onEnter;
 
   const _ManualCounter({
-    required this.value,
+    required this.left,
+    required this.right,
     required this.isDual,
     required this.hint,
-    required this.onMinus,
-    required this.onPlus,
+    required this.onEnter,
   });
+
+  Widget _value(String label, int v) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(v > 0 ? '$v' : '–',
+              style: const TextStyle(
+                  color: Colors.white, fontSize: 56, fontWeight: FontWeight.bold)),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 11,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600)),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
+    final entered = left > 0 || right > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
           decoration: BoxDecoration(
             color: const Color(0xFF17171F).withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: Colors.white12),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _RoundButton(icon: Icons.remove, onTap: onMinus, size: 56),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 150),
-                    transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                    child: Text(
-                      '$value',
-                      key: ValueKey(value),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 64,
-                          fontWeight: FontWeight.bold),
-                    ),
+              if (isDual)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _value(t('LINKS', 'LEFT'), left),
+                    _value(t('RECHTS', 'RIGHT'), right),
+                  ],
+                )
+              else
+                _value('REPS', left),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton.icon(
+                  onPressed: onEnter,
+                  icon: Icon(entered ? Icons.edit_outlined : Icons.edit_note, size: 22),
+                  label: Text(
+                    entered
+                        ? t('Wiederholungen ändern', 'Edit reps')
+                        : t('Wiederholungen eintragen', 'Enter reps'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
-                  Text(
-                    isDual ? t('REPS PRO SEITE', 'REPS PER SIDE') : 'REPS',
-                    style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w600),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E2DE2),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                   ),
-                ],
+                ),
               ),
-              _RoundButton(
-                  icon: Icons.add,
-                  onTap: onPlus,
-                  size: 84,
-                  color: const Color(0xFF8E2DE2)),
             ],
           ),
         ),
@@ -1170,6 +1214,121 @@ class _ManualCounter extends StatelessWidget {
           style: const TextStyle(color: Colors.white54, fontSize: 12.5),
         ),
       ],
+    );
+  }
+}
+
+/// Bottom-Sheet zum Eintragen der Reps (bei Zwei-Seiten-Übungen pro Seite).
+class _RepEntrySheet extends StatefulWidget {
+  final bool isDual;
+  final int left;
+  final int right;
+
+  const _RepEntrySheet({
+    required this.isDual,
+    required this.left,
+    required this.right,
+  });
+
+  @override
+  State<_RepEntrySheet> createState() => _RepEntrySheetState();
+}
+
+class _RepEntrySheetState extends State<_RepEntrySheet> {
+  late final _leftCtrl = TextEditingController(text: '${widget.left}');
+  late final _rightCtrl = TextEditingController(text: '${widget.right}');
+
+  @override
+  void dispose() {
+    _leftCtrl.dispose();
+    _rightCtrl.dispose();
+    super.dispose();
+  }
+
+  int _read(TextEditingController c) =>
+      (int.tryParse(c.text.trim()) ?? 0).clamp(0, 999);
+
+  void _step(TextEditingController c, int delta) {
+    final v = (_read(c) + delta).clamp(0, 999);
+    setState(() => c.text = '$v');
+  }
+
+  Widget _row(String label, TextEditingController c) => Column(
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _RoundButton(icon: Icons.remove, onTap: () => _step(c, -1), size: 52),
+              const SizedBox(width: 16),
+              SizedBox(
+                width: 100,
+                child: TextField(
+                  controller: c,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: Colors.white, fontSize: 44, fontWeight: FontWeight.bold),
+                  decoration: const InputDecoration(border: InputBorder.none),
+                ),
+              ),
+              const SizedBox(width: 16),
+              _RoundButton(
+                  icon: Icons.add,
+                  onTap: () => _step(c, 1),
+                  size: 52,
+                  color: const Color(0xFF8E2DE2)),
+            ],
+          ),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          24, 20, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(t('Wiederholungen eintragen', 'Enter reps'),
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            if (widget.isDual) ...[
+              _row(t('LINKS', 'LEFT'), _leftCtrl),
+              const SizedBox(height: 16),
+              _row(t('RECHTS', 'RIGHT'), _rightCtrl),
+            ] else
+              _row('REPS', _leftCtrl),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(
+                    context, (left: _read(_leftCtrl), right: _read(_rightCtrl))),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF8E2DE2),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: Text(t('Speichern', 'Save'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

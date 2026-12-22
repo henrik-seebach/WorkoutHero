@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'theme/app_colors.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n.dart';
@@ -49,14 +50,14 @@ class CameraAccess {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           title: Row(
             children: [
-              const Icon(Icons.videocam_outlined, color: Colors.cyanAccent),
+              Icon(Icons.videocam_outlined, color: AppColors.cyan),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(t('Kamera erlauben?', 'Allow camera?'),
-                    style: const TextStyle(color: Colors.white)),
+                    style: TextStyle(color: AppColors.text)),
               ),
             ],
           ),
@@ -71,13 +72,13 @@ class CameraAccess {
                   'You can also use the app without the camera and log your reps yourself. '
                   'You can change this anytime in the settings.',
             ),
-            style: const TextStyle(color: Colors.white70, height: 1.35),
+            style: TextStyle(color: AppColors.t70, height: 1.35),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(t('Ohne Kamera', 'Without camera'),
-                  style: const TextStyle(color: Colors.white54)),
+                  style: TextStyle(color: AppColors.t54)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),

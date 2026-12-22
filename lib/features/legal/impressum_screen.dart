@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/l10n.dart';
 import '../../core/support_service.dart';
 
@@ -13,10 +14,10 @@ class ImpressumScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle h = const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15);
-    TextStyle p = const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.45);
+    TextStyle h = TextStyle(color: AppColors.text, fontWeight: FontWeight.bold, fontSize: 15);
+    TextStyle p = TextStyle(color: AppColors.t70, fontSize: 13.5, height: 1.45);
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Impressum', 'Legal notice')),

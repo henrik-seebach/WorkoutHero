@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/exercise.dart';
 import '../../domain/exercise_info.dart';
 import '../../domain/exercise_tracking_config.dart';
@@ -11,8 +12,8 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
   final cfg = trackingConfigs[exercise];
 
   Widget label(String t) => Text(t,
-      style: const TextStyle(
-          color: Colors.white38,
+      style: TextStyle(
+          color: AppColors.t38,
           fontSize: 11,
           letterSpacing: 1,
           fontWeight: FontWeight.bold));
@@ -20,10 +21,10 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: const Color(0xFF17171F),
+      backgroundColor: AppColors.surface,
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       title: Text(exercise.label,
-          style: const TextStyle(color: Colors.white, fontSize: 18)),
+          style: TextStyle(color: AppColors.text, fontSize: 18)),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,13 +34,13 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
             const SizedBox(height: 16),
             label(t('AUSFÜHRUNG', 'HOW TO')),
             const SizedBox(height: 4),
-            Text(info.howTo, style: const TextStyle(color: Colors.white70)),
+            Text(info.howTo, style: TextStyle(color: AppColors.t70)),
             if (info.equipmentNote != null) ...[
               const SizedBox(height: 14),
               label('EQUIPMENT'),
               const SizedBox(height: 4),
               Text(info.equipmentNote!,
-                  style: const TextStyle(color: Colors.white70)),
+                  style: TextStyle(color: AppColors.t70)),
             ],
             const SizedBox(height: 14),
             label(t('KAMERA & POSITIONIERUNG', 'CAMERA & POSITIONING')),
@@ -52,7 +53,7 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
                   _Chip(
                       icon: Icons.timer_outlined,
                       text: t('Zeitübung mit Timer', 'Timed exercise'),
-                      color: Colors.cyanAccent)
+                      color: AppColors.cyan)
                 else if (cfg == null)
                   _Chip(
                       icon: Icons.edit_note,
@@ -64,7 +65,7 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
                         ? Icons.switch_left
                         : Icons.person_outline,
                     text: cfg.view == CameraView.side ? t('Seitlich', 'Side view') : t('Frontal', 'Front view'),
-                    color: Colors.cyanAccent,
+                    color: AppColors.cyan,
                   ),
                   if (cfg.mode == TrackingMode.dualIndependent)
                     _Chip(
@@ -76,11 +77,11 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
             ),
             const SizedBox(height: 8),
             Text(info.positioningTip,
-                style: const TextStyle(color: Colors.white70)),
+                style: TextStyle(color: AppColors.t70)),
             const SizedBox(height: 14),
             Text(
               t('Tipp: Falsch gezählt? Nach der Übung kannst du jeden Satz antippen und die Reps korrigieren.', 'Tip: Miscounted? After the exercise you can tap any set and correct the reps.'),
-              style: TextStyle(color: Colors.white38, fontSize: 12),
+              style: TextStyle(color: AppColors.t38, fontSize: 12),
             ),
           ],
         ),

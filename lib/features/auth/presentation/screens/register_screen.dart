@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../social/domain/friends_service.dart';
 import '../../../legal/privacy_policy_screen.dart';
+import '../../../legal/terms_screen.dart';
 import 'verify_email_screen.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -19,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
+  bool _termsAccepted = false;
   String? _error;
 
   Future<void> _register() async {
@@ -30,6 +34,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
   if (_passwordController.text != _confirmController.text) {
     setState(() => _error = t('Passwörter stimmen nicht überein.', 'Passwords do not match.'));
+    return;
+  }
+  if (!_termsAccepted) {
+    setState(() => _error = t('Bitte akzeptiere die Nutzungsbedingungen.', 'Please accept the terms of use.'));
     return;
   }
   if (_passwordController.text.length < 6) {
@@ -51,7 +59,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final res = await SupabaseConfig.client.auth.signUp(
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      data: {'username': username}, // Profil wird in Supabase automatisch angelegt
+      data: {
+        'username': username, // Profil wird in Supabase automatisch angelegt
+        'terms_version': TermsGate.version,
+      },
     );
     // Supabase meldet bei bereits registrierter E-Mail (mit aktiver
     // Bestätigung) keinen Fehler, sondern einen User ohne Identitäten.
@@ -98,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(backgroundColor: Colors.transparent),
       body: SafeArea(
         child: Padding(
@@ -111,21 +122,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   t('Konto erstellen', 'Create account'),
                   style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.text,
                       fontSize: 24,
                       fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   t('Starte deine Fitness-Reise', 'Start your fitness journey'),
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: AppColors.t54, fontSize: 14),
                 ),
                 const SizedBox(height: 32),
                 _RegField(controller: _usernameController, hint: t('Benutzername', 'Username'), icon: Icons.alternate_email),
                 Padding(
                   padding: EdgeInsets.only(top: 6, left: 4),
                   child: Text(t('Darüber finden dich Freunde. 3–20 Zeichen: a–z, 0–9, _', 'Friends find you by this. 3–20 characters: a–z, 0–9, _'),
-                      style: TextStyle(color: Colors.white38, fontSize: 11.5)),
+                      style: TextStyle(color: AppColors.t38, fontSize: 11.5)),
                 ),
                 const SizedBox(height: 14),
                 _RegField(controller: _emailController, hint: t('E-Mail', 'Email'), icon: Icons.email_outlined),
@@ -137,6 +148,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 14),
                   Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
                 ],
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _termsAccepted,
+                      activeColor: const Color(0xFF8E2DE2),
+                      onChanged: (v) => setState(() => _termsAccepted = v ?? false),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Wrap(
+                          children: [
+                            Text(t('Ich akzeptiere die ', 'I accept the '),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const TermsScreen())),
+                              child: Text(t('Nutzungsbedingungen', 'terms of use'),
+                                  style: TextStyle(
+                                      color: AppColors.t70,
+                                      fontSize: 12.5,
+                                      decoration: TextDecoration.underline)),
+                            ),
+                            Text(t(' und habe die ', ' and have read the '),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
+                              child: Text(t('Datenschutzerklärung', 'privacy policy'),
+                                  style: TextStyle(
+                                      color: AppColors.t70,
+                                      fontSize: 12.5,
+                                      decoration: TextDecoration.underline)),
+                            ),
+                            Text(t(' gelesen.', '.'),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 28),
                 SizedBox(
                   height: 56,
@@ -150,29 +205,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: _loading
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : Text(t('Registrieren', 'Sign up'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
-                    child: Text.rich(
-                      TextSpan(
-                        style: TextStyle(color: Colors.white38, fontSize: 12),
-                        children: [
-                          TextSpan(text: t('Mit der Registrierung akzeptierst du unsere ', 'By signing up you accept our ')),
-                          TextSpan(
-                            text: t('Datenschutzerklärung', 'privacy policy'),
-                            style: TextStyle(
-                                color: Colors.white70,
-                                decoration: TextDecoration.underline),
-                          ),
-                          TextSpan(text: '.'),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -194,25 +226,10 @@ class _RegField extends StatelessWidget {
   const _RegField({required this.controller, required this.hint, required this.icon, this.obscure = false});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
+  Widget build(BuildContext context) => AppTextField(
         controller: controller,
-        obscureText: obscure,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white38, size: 20),
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+        hint: hint,
+        icon: icon,
+        obscure: obscure,
+      );
 }

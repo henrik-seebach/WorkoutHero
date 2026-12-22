@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_plan.dart';
 import 'workout_plan_edit_screen.dart';
 import '../../domain/workout_session.dart';
@@ -41,13 +42,13 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         title: Text(t('Neuer Trainingsplan', 'New workout plan'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.text),
           decoration: InputDecoration(hintText: t('Name des Plans', 'Plan name')),
         ),
         actions: [
@@ -117,7 +118,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Trainingspläne', 'Workout plans')),
@@ -135,7 +136,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                   child: Text(
                     t('Noch keine Trainingspläne.\nErstell einen mit dem + oben.', 'No workout plans yet.\nCreate one with the + at the top.'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(color: AppColors.t54),
                   ),
                 )
               : SafeArea(
@@ -146,7 +147,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                     itemBuilder: (context, index) {
                       final plan = _plans[index];
                       return Material(
-                        color: const Color(0xFF17171F),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
@@ -157,7 +158,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                 horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white12),
+                              border: Border.all(color: AppColors.t12),
                             ),
                             child: Row(
                               children: [
@@ -168,8 +169,8 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                     children: [
                                       Text(
                                         plan.name,
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: AppColors.text,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
                                         ),
@@ -182,7 +183,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                         style: TextStyle(
                                             color: plan.exercises.length < 3
                                                 ? Colors.orangeAccent
-                                                : Colors.white54,
+                                                : AppColors.t54,
                                             fontSize: 12),
                                       ),
                                     ],
@@ -198,7 +199,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                         borderRadius:
                                             BorderRadius.circular(10),
                                         border: Border.all(
-                                            color: Colors.white12),
+                                            color: AppColors.t12),
                                       ),
                                       child: IconButton(
                                         padding: EdgeInsets.zero,
@@ -208,7 +209,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                               : Icons.star_border,
                                           color: plan.isFavorite
                                               ? Colors.amber
-                                              : Colors.white38,
+                                              : AppColors.t38,
                                           size: 18,
                                         ),
                                         onPressed: () =>
@@ -223,12 +224,12 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                         borderRadius:
                                             BorderRadius.circular(10),
                                         border: Border.all(
-                                            color: Colors.white12),
+                                            color: AppColors.t12),
                                       ),
                                       child: IconButton(
                                         padding: EdgeInsets.zero,
-                                        icon: const Icon(Icons.edit,
-                                            color: Colors.white70, size: 18),
+                                        icon: Icon(Icons.edit,
+                                            color: AppColors.t70, size: 18),
                                         onPressed: () {
                                           Navigator.of(context)
                                               .push(
@@ -245,8 +246,8 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                   ],
                                 ),
                                 const SizedBox(width: 6),
-                                const Icon(Icons.chevron_right,
-                                    color: Colors.white24, size: 22),
+                                Icon(Icons.chevron_right,
+                                    color: AppColors.t24, size: 22),
                               ],
                             ),
                           ),

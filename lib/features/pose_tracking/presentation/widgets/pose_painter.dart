@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 class PosePainter extends CustomPainter {
@@ -15,7 +16,7 @@ class PosePainter extends CustomPainter {
     canvas.scale(-1, 1);
 
     final paintDot = Paint()
-      ..color = Colors.cyanAccent
+      ..color = AppColors.cyan
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
 

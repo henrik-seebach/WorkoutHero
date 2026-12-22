@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class ExerciseDemoImage extends StatefulWidget {
   final List<String> imagePaths;
@@ -35,8 +36,8 @@ class _ExerciseDemoImageState extends State<ExerciseDemoImage> {
       return Container(
         height: 120,
         width: double.infinity,
-        decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)),
-        child: const Center(child: Icon(Icons.accessibility_new, color: Colors.white38, size: 56)),
+        decoration: BoxDecoration(color: AppColors.t10, borderRadius: BorderRadius.circular(12)),
+        child: Center(child: Icon(Icons.accessibility_new, color: AppColors.t38, size: 56)),
       );
     }
 

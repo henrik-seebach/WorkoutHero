@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/support_service.dart';
 import '../../core/l10n.dart';
 
@@ -17,13 +18,13 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       t('2. Welche Daten wir verarbeiten', '2. What data we process'),
-      t('• Konto: E-Mail-Adresse, Passwort (nur verschlüsselt gespeichert), Benutzername.\n'
+      t('• Konto: E-Mail-Adresse, Passwort (nur verschlüsselt gespeichert), Benutzername und optional ein Profilbild.\n'
           '• Körperdaten: Größe, Gewicht, Geschlecht, Trainingserfahrung, Trainingsziel und Wochenziel.\n'
           '• Trainingsdaten: Trainingspläne, absolvierte Übungen, Sätze, Wiederholungen, Gewichte, Dauer, '
           'geschätzter Kalorienverbrauch, Highscores, XP, Level, Quests, Badges und Streak.\n'
-          '• Soziale Funktionen: Freundschaftsanfragen und Freundschaften.\n'
-          '• Nachrichten: Feedback, Problemmeldungen und Übungsanfragen, die du uns über die App schickst.\n'
-          '• App-Einstellungen: z.B. Sound und Erinnerungen.', '• Account: email address, password (stored encrypted only), username.\n' '• Body data: height, weight, gender, training experience, training goal and weekly goal.\n' '• Training data: workout plans, completed exercises, sets, reps, weights, duration, ' 'estimated calories burned, highscores, XP, level, quests, badges and streak.\n' '• Social features: friend requests and friendships.\n' '• Messages: feedback, bug reports and exercise requests you send us through the app.\n' '• App settings: e.g. sound and reminders.')
+          '• Soziale Funktionen: Freundschaftsanfragen, Freundschaften und von dir blockierte Nutzer.\n'
+          '• Nachrichten: Feedback, Problemmeldungen, Übungsanfragen und Meldungen über andere Nutzer (inkl. gemeldetem Nutzer, Grund und Details), die du uns über die App schickst.\n'
+          '• App-Einstellungen: z.B. Sound und Erinnerungen.', '• Account: email address, password (stored encrypted only), username and optionally a profile picture.\n' '• Body data: height, weight, gender, training experience, training goal and weekly goal.\n' '• Training data: workout plans, completed exercises, sets, reps, weights, duration, ' 'estimated calories burned, highscores, XP, level, quests, badges and streak.\n' '• Social features: friend requests, friendships and users you have blocked.\n' '• Messages: feedback, bug reports, exercise requests and reports about other users (incl. the reported user, reason and details) you send us through the app.\n' '• App settings: e.g. sound and reminders.')
     ),
     (
       t('3. Kamera', '3. Camera'),
@@ -44,8 +45,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
     (
       t('5. Was deine Freunde sehen', '5. What your friends see'),
       t('Andere Nutzer können dich über deinen Benutzernamen finden und sehen dabei nur Benutzername und Level. '
-          'Nur bestätigte Freunde sehen zusätzlich Streak, Anzahl Trainings, Gesamt-Wiederholungen und deine besten Badges. '
-          'Körperdaten, Trainingspläne und einzelne Trainings sind für niemanden außer dir sichtbar.', 'Other users can find you by your username and only see your username and level. ' 'Only confirmed friends additionally see your streak, number of workouts, total reps and your top badges. ' 'Body data, workout plans and individual workouts are not visible to anyone but you.')
+          'Nur bestätigte Freunde (und Personen mit offener Freundschaftsanfrage) sehen zusätzlich dein Profilbild, falls vorhanden. Nur bestätigte Freunde sehen außerdem Streak, Anzahl Trainings, Gesamt-Wiederholungen und deine besten Badges. '
+          'Körperdaten, Trainingspläne und einzelne Trainings sind für niemanden außer dir sichtbar.', 'Other users can find you by your username and only see your username and level. ' 'Confirmed friends (and people with a pending friend request) also see your profile picture, if you uploaded one. Only confirmed friends additionally see your streak, number of workouts, total reps and your top badges. ' 'Body data, workout plans and individual workouts are not visible to anyone but you.')
     ),
     (
       t('6. Speicherort und Dienstleister', '6. Storage location and service providers'),
@@ -86,7 +87,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Datenschutz', 'Privacy')),
@@ -97,23 +98,23 @@ class PrivacyPolicyScreen extends StatelessWidget {
           children: [
             Text(t('Datenschutzerklärung', 'Privacy policy'),
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.text,
                     fontSize: 22,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(t('Stand: Dezember 2026', 'Last updated: December 2026'),
-                style: TextStyle(color: Colors.white38, fontSize: 12)),
+                style: TextStyle(color: AppColors.t38, fontSize: 12)),
             const SizedBox(height: 20),
             for (final (title, body) in _sections) ...[
               Text(title,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: AppColors.text,
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 6),
               Text(body,
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: 13.5, height: 1.45)),
+                  style: TextStyle(
+                      color: AppColors.t70, fontSize: 13.5, height: 1.45)),
               const SizedBox(height: 20),
             ],
           ],

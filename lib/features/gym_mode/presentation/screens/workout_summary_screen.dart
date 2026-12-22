@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_config.dart';
 import '../../domain/set_result.dart';
 import '../../domain/weight_advisor.dart';
@@ -133,21 +134,21 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
           controller: c,
           autofocus: label != t('Rechts', 'Right'),
           keyboardType: TextInputType.number,
-          style: const TextStyle(color: Colors.white, fontSize: 18),
+          style: TextStyle(color: AppColors.text, fontSize: 18),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: Colors.white54),
+            labelStyle: TextStyle(color: AppColors.t54),
             suffixText: _isTimed ? 's' : 'Reps',
-            suffixStyle: const TextStyle(color: Colors.white38),
+            suffixStyle: TextStyle(color: AppColors.t38),
           ),
         );
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         title: Text(t('Satz ${index + 1} korrigieren', 'Correct set ${index + 1}'),
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: _isDual
@@ -203,7 +204,7 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
     );
 
     final scaffold = Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -215,14 +216,14 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 8),
-                      const Icon(Icons.emoji_events,
-                          color: Colors.cyanAccent, size: 52),
+                      Icon(Icons.emoji_events,
+                          color: AppColors.cyan, size: 52),
                       const SizedBox(height: 10),
                       Text(
                         t('Übung abgeschlossen', 'Exercise completed'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.text,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -231,7 +232,7 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                         widget.config.exercise.label,
                         textAlign: TextAlign.center,
                         style:
-                            const TextStyle(color: Colors.white54, fontSize: 13),
+                            TextStyle(color: AppColors.t54, fontSize: 13),
                       ),
                       ...[
                         const SizedBox(height: 14),
@@ -239,20 +240,20 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF17171F),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                                color: Colors.cyanAccent.withValues(alpha: 0.4)),
+                                color: AppColors.cyan.withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.bolt,
-                                  color: Colors.cyanAccent, size: 18),
+                              Icon(Icons.bolt,
+                                  color: AppColors.cyan, size: 18),
                               const SizedBox(width: 6),
                               Text(t('+$_earnedXp XP für diese Übung', '+$_earnedXp XP for this exercise'),
-                                  style: const TextStyle(
-                                      color: Colors.white,
+                                  style: TextStyle(
+                                      color: AppColors.text,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13)),
                             ],
@@ -324,7 +325,7 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF17171F),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: (advice.isIncrease
@@ -347,8 +348,8 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                               Expanded(
                                 child: Text(
                                   advice.message,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: AppColors.t70,
                                     fontSize: 13,
                                   ),
                                 ),
@@ -362,7 +363,7 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                         _isTimed
                             ? t('Tipp auf einen Satz, um die Zeit zu korrigieren.', 'Tap a set to correct the time.')
                             : t('Falsch gezählt? Tipp auf einen Satz, um die Reps zu korrigieren.', 'Miscounted? Tap a set to correct the reps.'),
-                        style: TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: AppColors.t38, fontSize: 12),
                       ),
                       const SizedBox(height: 10),
                       for (var i = 0; i < _sets.length; i++) ...[
@@ -372,16 +373,16 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF17171F),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.white12),
+                            border: Border.all(color: AppColors.t12),
                           ),
                           child: Row(
                             children: [
                               Text(
                                 t('Satz ${i + 1}', 'Set ${i + 1}'),
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: AppColors.text,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -390,19 +391,19 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
                                 isDual
                                     ? 'L ${_sets[i].leftReps} · R ${_sets[i].rightReps}'
                                     : formatAmount(widget.config.exercise, _sets[i].leftReps),
-                                style: const TextStyle(color: Colors.white54),
+                                style: TextStyle(color: AppColors.t54),
                               ),
                               const SizedBox(width: 12),
                               Text(
                                 _format(_sets[i].duration),
-                                style: const TextStyle(
-                                  color: Colors.cyanAccent,
+                                style: TextStyle(
+                                  color: AppColors.cyan,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const Icon(Icons.edit_outlined,
-                                  color: Colors.white38, size: 16),
+                              Icon(Icons.edit_outlined,
+                                  color: AppColors.t38, size: 16),
                             ],
                           ),
                         ),
@@ -505,12 +506,12 @@ class _WorkoutSummaryScreenState extends State<WorkoutSummaryScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF17171F),
+            backgroundColor: AppColors.surface,
             title: Text(t('Training beenden?', 'End workout?'),
-                style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: AppColors.text)),
             content: Text(
               t('Willst du wirklich das Training beenden?', 'Do you really want to end the workout?'),
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: AppColors.t70),
             ),
             actions: [
               TextButton(
@@ -551,16 +552,16 @@ class _StatBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.text,
               fontSize: 26,
               fontWeight: FontWeight.bold,
             ),
@@ -568,8 +569,8 @@ class _StatBox extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white38,
+            style: TextStyle(
+              color: AppColors.t38,
               fontSize: 11,
               letterSpacing: 1.5,
             ),

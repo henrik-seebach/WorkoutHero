@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../social/domain/friends_service.dart';
 import '../../../social/presentation/screens/friends_screen.dart';
 import 'settings_screen.dart';
@@ -10,6 +11,9 @@ import '../../domain/xp_service.dart';
 import '../../../pose_tracking/presentation/widgets/level_ring.dart';
 import '../../domain/badge_service.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/avatar_service.dart';
+import '../../../legal/terms_screen.dart';
+import '../../../../core/widgets/user_avatar.dart';
 
 enum _ChartPeriod { day, week, month }
 
@@ -32,9 +36,9 @@ class _MuscleShare {
   _MuscleShare(this.group, this.value, this.percent);
 }
 
-const _muscleColors = [
+List<Color> get _muscleColors => [
   Color(0xFF8E2DE2),
-  Colors.cyanAccent,
+  AppColors.cyan,
   Colors.orange,
   Colors.pinkAccent,
   Colors.lightGreen,
@@ -60,6 +64,85 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _expanded = false;
   bool _badgesExpanded = false;
   int _friendNotifications = 0;
+  String? _avatarUrl;
+  String? _username;
+  bool _avatarBusy = false;
+
+  Future<void> _loadAvatar() async {
+    final url = await AvatarService.myUrl();
+    final name = await FriendsService.getMyUsername();
+    if (mounted) {
+      setState(() {
+        _avatarUrl = url;
+        _username = name;
+      });
+    }
+  }
+
+  Future<void> _avatarAction(Future<void> Function() action) async {
+    setState(() => _avatarBusy = true);
+    try {
+      await action();
+      await _loadAvatar();
+    } on NoProfileException {
+      _snack(t('Lege zuerst unter Freunde einen Benutzernamen an.',
+          'Please create a username under Friends first.'));
+    } catch (_) {
+      _snack(t('Das hat nicht geklappt. Bitte versuch es nochmal.',
+          'That didn\'t work. Please try again.'));
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
+  }
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _pickAvatar() async {
+    if (!await TermsGate.ensureAccepted(context)) return;
+    await _avatarAction(() async {
+      await AvatarService.pickAndUpload();
+    });
+  }
+
+  void _showAvatarOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined, color: AppColors.cyan),
+              title: Text(t('Profilbild auswählen', 'Choose profile picture'),
+                  style: TextStyle(color: AppColors.text)),
+              subtitle: Text(t('Nur deine Freunde sehen dein Bild.', 'Only your friends can see your picture.'),
+                  style: TextStyle(color: AppColors.t54, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAvatar();
+              },
+            ),
+            if (_avatarUrl != null)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                title: Text(t('Profilbild entfernen', 'Remove profile picture'),
+                    style: TextStyle(color: AppColors.text)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _avatarAction(AvatarService.remove);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _loadFriendNotifications() async {
     final n = await FriendsService.notificationCount();
@@ -84,6 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadAvatar();
     WorkoutHistoryService.version.addListener(_load);
   }
 
@@ -275,7 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final muscleShares = _muscleShares();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Profil', 'Profile')),
@@ -319,14 +403,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
     children: [
       LevelRing(
         level: levelInfo.level,
-        child: Container(
-          width: 80,
-          height: 80,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(colors: [Colors.cyanAccent, Color(0xFF8E2DE2)]),
+        child: GestureDetector(
+          onTap: _avatarBusy ? null : _showAvatarOptions,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              UserAvatar(imageUrl: _avatarUrl, name: _username, size: 80),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.bg, width: 2),
+                  ),
+                  child: Icon(Icons.photo_camera_outlined,
+                      color: AppColors.t70, size: 14),
+                ),
+              ),
+              if (_avatarBusy)
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                ),
+            ],
           ),
-          child: const Icon(Icons.person, color: Colors.white, size: 40),
         ),
       ),
       Positioned(
@@ -335,9 +439,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF17171F),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: const Color(0xFF0D0D12), width: 2),
+            border: Border.all(color: AppColors.bg, width: 2),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -346,8 +450,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: Colors.orange, size: 14),
               const SizedBox(width: 2),
               Text('$streak',
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: AppColors.text,
                       fontSize: 12,
                       fontWeight: FontWeight.bold)),
             ],
@@ -362,8 +466,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       children: [
                         Text('Level ${levelInfo.level}',
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: AppColors.text,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18)),
                         const SizedBox(height: 8),
@@ -375,7 +479,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               value: levelInfo.xpIntoLevel /
                                   levelInfo.xpNeededForLevel,
                               minHeight: 6,
-                              backgroundColor: Colors.white10,
+                              backgroundColor: AppColors.t10,
                               valueColor: const AlwaysStoppedAnimation(
                                   Color(0xFF8E2DE2)),
                             ),
@@ -384,8 +488,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 4),
                         Text(
                             '${levelInfo.xpIntoLevel} / ${levelInfo.xpNeededForLevel} XP',
-                            style: const TextStyle(
-                                color: Colors.white38, fontSize: 10)),
+                            style: TextStyle(
+                                color: AppColors.t38, fontSize: 10)),
                       ],
                     ),
                   ),
@@ -410,7 +514,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 28),
                   Text(t('AKTIVITÄT', 'ACTIVITY'),
                       style: TextStyle(
-                          color: Colors.white38,
+                          color: AppColors.t38,
                           fontSize: 11,
                           letterSpacing: 1,
                           fontWeight: FontWeight.bold)),
@@ -424,7 +528,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 28),
                     Text(t('MUSKELGRUPPEN', 'MUSCLE GROUPS'),
                         style: TextStyle(
-                            color: Colors.white38,
+                            color: AppColors.t38,
                             fontSize: 11,
                             letterSpacing: 1,
                             fontWeight: FontWeight.bold)),
@@ -436,7 +540,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(t('LETZTE WORKOUTS', 'RECENT WORKOUTS'),
                           style: TextStyle(
-                              color: Colors.white38,
+                              color: AppColors.t38,
                               fontSize: 11,
                               letterSpacing: 1,
                               fontWeight: FontWeight.bold)),
@@ -446,8 +550,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           icon: AnimatedRotation(
                             turns: _expanded ? 0.5 : 0,
                             duration: const Duration(milliseconds: 200),
-                            child: const Icon(Icons.keyboard_arrow_down,
-                                color: Colors.white54),
+                            child: Icon(Icons.keyboard_arrow_down,
+                                color: AppColors.t54),
                           ),
                           onPressed: () =>
                               setState(() => _expanded = !_expanded),
@@ -459,7 +563,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Text(t('Noch keine Trainingspläne absolviert.', 'No workout plans completed yet.'),
-                          style: TextStyle(color: Colors.white38, fontSize: 13)),
+                          style: TextStyle(color: AppColors.t38, fontSize: 13)),
                     )
                   else if (!_expanded)
                     _HistoryCard(
@@ -475,9 +579,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       height: 4 * 76,
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF17171F),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white12),
+                        border: Border.all(color: AppColors.t12),
                       ),
                       child: ListView.separated(
                         itemCount: _planHistory.length,
@@ -498,9 +602,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 28),
                   Row(
                     children: [
-                      const Text('BADGES',
+                      Text('BADGES',
                           style: TextStyle(
-                              color: Colors.white38,
+                              color: AppColors.t38,
                               fontSize: 11,
                               letterSpacing: 1,
                               fontWeight: FontWeight.bold)),
@@ -509,8 +613,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: AnimatedRotation(
                           turns: _badgesExpanded ? 0.5 : 0,
                           duration: const Duration(milliseconds: 200),
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: Colors.white54),
+                          child: Icon(Icons.keyboard_arrow_down,
+                              color: AppColors.t54),
                         ),
                         onPressed: () => setState(
                             () => _badgesExpanded = !_badgesExpanded),
@@ -584,7 +688,7 @@ class _HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF17171F),
+      color: AppColors.surface,
       elevation: 0,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
@@ -594,7 +698,7 @@ class _HistoryCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: AppColors.t12),
           ),
           child: Row(
             children: [
@@ -603,27 +707,27 @@ class _HistoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(
-                            color: Colors.white,
+                        style: TextStyle(
+                            color: AppColors.text,
                             fontWeight: FontWeight.bold,
                             fontSize: 14)),
                     const SizedBox(height: 2),
                     Text(dateLabel,
-                        style: const TextStyle(
-                            color: Colors.white38, fontSize: 11)),
+                        style: TextStyle(
+                            color: AppColors.t38, fontSize: 11)),
                   ],
                 ),
               ),
               Text(t('${entry.totalReps} Reps', '${entry.totalReps} reps'),
-                  style: const TextStyle(
-                      color: Colors.cyanAccent,
+                  style: TextStyle(
+                      color: AppColors.cyan,
                       fontWeight: FontWeight.w600,
                       fontSize: 13)),
               const SizedBox(width: 10),
               Text(durationLabel,
-                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                  style: TextStyle(color: AppColors.t54, fontSize: 13)),
               const SizedBox(width: 6),
-              const Icon(Icons.chevron_right, color: Colors.white24, size: 18),
+              Icon(Icons.chevron_right, color: AppColors.t24, size: 18),
             ],
           ),
         ),
@@ -643,20 +747,20 @@ class _StatPlaceholder extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Column(
         children: [
           Text(value,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              style: TextStyle(
+                  color: AppColors.text, fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white38, fontSize: 10, letterSpacing: 1)),
+              style: TextStyle(
+                  color: AppColors.t38, fontSize: 10, letterSpacing: 1)),
         ],
       ),
     );
@@ -709,9 +813,9 @@ class _ActivityChartState extends State<_ActivityChart> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF17171F),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: AppColors.t12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -728,13 +832,13 @@ class _ActivityChartState extends State<_ActivityChart> {
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color:
-                            active ? const Color(0xFF8E2DE2) : Colors.white10,
+                            active ? const Color(0xFF8E2DE2) : AppColors.t10,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         _labelFor(p),
                         style: TextStyle(
-                          color: active ? Colors.white : Colors.white54,
+                          color: active ? Colors.white : AppColors.t54,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -756,14 +860,14 @@ class _ActivityChartState extends State<_ActivityChart> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text('$displayMax',
-                          style: const TextStyle(
-                              color: Colors.white38, fontSize: 10)),
+                          style: TextStyle(
+                              color: AppColors.t38, fontSize: 10)),
                       Text('$midVal',
-                          style: const TextStyle(
-                              color: Colors.white38, fontSize: 10)),
-                      const Text('0',
+                          style: TextStyle(
+                              color: AppColors.t38, fontSize: 10)),
+                      Text('0',
                           style:
-                              TextStyle(color: Colors.white38, fontSize: 10)),
+                              TextStyle(color: AppColors.t38, fontSize: 10)),
                     ],
                   ),
                 ),
@@ -828,8 +932,8 @@ class _ActivityChartState extends State<_ActivityChart> {
                             left: -7,
                             child: Text(
                               widget.data.allLabels[i],
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 8.5),
+                              style: TextStyle(
+                                  color: AppColors.t38, fontSize: 8.5),
                             ),
                           );
                         }
@@ -838,8 +942,8 @@ class _ActivityChartState extends State<_ActivityChart> {
                             right: -7,
                             child: Text(
                               widget.data.allLabels[i],
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 8.5),
+                              style: TextStyle(
+                                  color: AppColors.t38, fontSize: 8.5),
                             ),
                           );
                         }
@@ -853,8 +957,8 @@ class _ActivityChartState extends State<_ActivityChart> {
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.visible,
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 8.5),
+                              style: TextStyle(
+                                  color: AppColors.t38, fontSize: 8.5),
                             ),
                           ),
                         );
@@ -890,7 +994,7 @@ class _ActivityChartState extends State<_ActivityChart> {
           ),
           child: Text(
             t('$count Training${count == 1 ? '' : 's'}', '$count workout${count == 1 ? '' : 's'}'),
-            style: const TextStyle(
+            style: TextStyle(
                 color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
           ),
         ),
@@ -920,7 +1024,7 @@ class _LineChartPainter extends CustomPainter {
     final effectiveHeight = size.height - _topPad - _bottomPad;
 
     final gridPaint = Paint()
-      ..color = Colors.white10
+      ..color = AppColors.t10
       ..strokeWidth = 1;
     for (final frac in [0.0, 0.5, 1.0]) {
       final y = _topPad + frac * effectiveHeight;
@@ -938,13 +1042,13 @@ class _LineChartPainter extends CustomPainter {
     }
 
     final linePaint = Paint()
-      ..color = Colors.cyanAccent
+      ..color = AppColors.cyan
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
     final fillPaint = Paint()
-      ..color = Colors.cyanAccent.withValues(alpha: 0.12)
+      ..color = AppColors.cyan.withValues(alpha: 0.12)
       ..style = PaintingStyle.fill;
 
     if (points.length >= 2) {
@@ -975,14 +1079,14 @@ class _LineChartPainter extends CustomPainter {
       canvas.drawCircle(
         o,
         isSelected ? 6 : 4,
-        Paint()..color = isSelected ? Colors.white : Colors.cyanAccent,
+        Paint()..color = isSelected ? AppColors.text : AppColors.cyan,
       );
       if (isSelected) {
         canvas.drawCircle(
           o,
           6,
           Paint()
-            ..color = Colors.cyanAccent
+            ..color = AppColors.cyan
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
         );
@@ -1032,9 +1136,9 @@ class _MuscleChartState extends State<_MuscleChart> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1078,8 +1182,8 @@ class _MuscleChartState extends State<_MuscleChart> {
                               widget.shares[i].group.label,
                               style: TextStyle(
                                 color: _selected == i
-                                    ? Colors.white
-                                    : Colors.white70,
+                                    ? AppColors.text
+                                    : AppColors.t70,
                                 fontWeight: _selected == i
                                     ? FontWeight.bold
                                     : FontWeight.normal,
@@ -1091,8 +1195,8 @@ class _MuscleChartState extends State<_MuscleChart> {
                             '${widget.shares[i].percent.toStringAsFixed(0)}%',
                             style: TextStyle(
                               color: _selected == i
-                                  ? Colors.white
-                                  : Colors.white38,
+                                  ? AppColors.text
+                                  : AppColors.t38,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1141,7 +1245,7 @@ class _PieChartPainter extends CustomPainter {
 
       if (isSelected) {
         final borderPaint = Paint()
-          ..color = Colors.white
+          ..color = AppColors.text
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2;
         canvas.drawArc(
@@ -1171,15 +1275,15 @@ class _BadgeTile extends StatelessWidget {
         'Bronze' => const Color(0xFFCD7F32),
         'Silber' => const Color(0xFFC0C0C0),
         'Gold' => const Color(0xFFFFD700),
-        'Platin' => Colors.cyanAccent,
+        'Platin' => AppColors.cyan,
         'Freigeschaltet' => Colors.amber,
-        _ => Colors.white24,
+        _ => AppColors.t24,
       };
 
   @override
   Widget build(BuildContext context) {
     final unlocked = progress.currentTier.isNotEmpty;
-    final color = unlocked ? _tierColor(progress.currentTier) : Colors.white24;
+    final color = unlocked ? _tierColor(progress.currentTier) : AppColors.t24;
 
     return GestureDetector(
       onTap: () => showDialog(
@@ -1194,8 +1298,8 @@ class _BadgeTile extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF17171F),
-              border: Border.all(color: unlocked ? color.withValues(alpha: 0.7) : Colors.white12, width: 2),
+              color: AppColors.surface,
+              border: Border.all(color: unlocked ? color.withValues(alpha: 0.7) : AppColors.t12, width: 2),
             ),
             child: Icon(def.icon, color: color, size: 24),
           ),
@@ -1207,7 +1311,7 @@ SizedBox(
     textAlign: TextAlign.center,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: unlocked ? Colors.white70 : Colors.white38, fontSize: 9),
+    style: TextStyle(color: unlocked ? AppColors.t70 : AppColors.t38, fontSize: 9),
   ),
 ),
         ],
@@ -1226,26 +1330,26 @@ class _BadgeDetailDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = progress.nextTier;
     return AlertDialog(
-  backgroundColor: const Color(0xFF17171F),
+  backgroundColor: AppColors.surface,
   actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
   title: Row(
         children: [
           Icon(def.icon, color: color, size: 22),
           const SizedBox(width: 8),
-          Expanded(child: Text(def.title, style: const TextStyle(color: Colors.white, fontSize: 16))),
+          Expanded(child: Text(def.title, style: TextStyle(color: AppColors.text, fontSize: 16))),
         ],
       ),
       content: Column(
   mainAxisSize: MainAxisSize.min,
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    Text(def.description, style: const TextStyle(color: Colors.white54, fontSize: 12.5)),
+    Text(def.description, style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
     const SizedBox(height: 12),
     if (progress.currentTier.isNotEmpty)
       Text(t('Aktuelle Stufe: ${progress.currentTier}', 'Current tier: ${tierLabel(progress.currentTier)}'),
           style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 14))
     else
-      Text(t('Noch nicht freigeschaltet', 'Not unlocked yet'), style: TextStyle(color: Colors.white54, fontSize: 14)),
+      Text(t('Noch nicht freigeschaltet', 'Not unlocked yet'), style: TextStyle(color: AppColors.t54, fontSize: 14)),
    
     const SizedBox(height: 10),
           if (next != null) ...[
@@ -1254,13 +1358,13 @@ class _BadgeDetailDialog extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: (progress.currentValue / next.threshold).clamp(0, 1).toDouble(),
                 minHeight: 8,
-                backgroundColor: Colors.white10,
+                backgroundColor: AppColors.t10,
                 valueColor: const AlwaysStoppedAnimation(Color(0xFF8E2DE2)),
               ),
             ),
             const SizedBox(height: 6),
             Text(t('${progress.currentValue} / ${next.threshold} — noch ${next.threshold - progress.currentValue} bis ${next.label}', '${progress.currentValue} / ${next.threshold} — ${next.threshold - progress.currentValue} more to ${tierLabel(next.label)}'),
-                style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                style: TextStyle(color: AppColors.t54, fontSize: 12)),
           ] else
             Text(t('Höchste Stufe erreicht!', 'Highest tier reached!'), style: TextStyle(color: Colors.green, fontSize: 13)),
         ],

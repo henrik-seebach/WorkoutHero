@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/supabase_kv.dart';
 import '../../domain/exercise.dart';
 import '../../domain/workout_config.dart';
@@ -73,19 +74,19 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
     final result = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
         title: Text(t('Gewicht eingeben', 'Enter weight'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType:
               const TextInputType.numberWithOptions(decimal: true),
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
+          style: TextStyle(color: AppColors.text),
+          decoration: InputDecoration(
             suffixText: 'kg',
-            suffixStyle: TextStyle(color: Colors.white54),
+            suffixStyle: TextStyle(color: AppColors.t54),
           ),
         ),
         actions: [
@@ -113,14 +114,14 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_loaded) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0D0D12),
+      return Scaffold(
+        backgroundColor: AppColors.bg,
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(widget.exercise.label),
@@ -142,18 +143,18 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF17171F),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: AppColors.t12),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: Colors.white38, size: 16),
+                Icon(Icons.info_outline, color: AppColors.t38, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     t('Freies Training — zählt nicht in deine Trainingsplan-Statistiken.', 'Free training — doesn\'t count toward your workout plan stats.'),
-                    style: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                    style: TextStyle(color: AppColors.t38, fontSize: 11.5),
                   ),
                 ),
               ],
@@ -278,16 +279,16 @@ class _Stepper extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.t54, fontSize: 13),
             ),
           ),
           _RoundButton(icon: Icons.remove, onTap: onMinus),
@@ -299,12 +300,12 @@ class _Stepper extends StatelessWidget {
                 value,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.text,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   decoration:
                       onValueTap != null ? TextDecoration.underline : null,
-                  decorationColor: Colors.white24,
+                  decorationColor: AppColors.t24,
                 ),
               ),
             ),
@@ -325,14 +326,14 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white10,
+      color: AppColors.t10,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(icon, color: Colors.white, size: 18),
+          child: Icon(icon, color: AppColors.text, size: 18),
         ),
       ),
     );

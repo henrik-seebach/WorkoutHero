@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_plan.dart';
 import 'plan_progress_screen.dart';
 import '../../domain/workout_session.dart';
@@ -55,17 +56,17 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           title: Row(
             children: [
               Icon(Icons.waving_hand, color: Colors.amber),
               SizedBox(width: 10),
-              Text(t('Willkommen zurück!', 'Welcome back!'), style: TextStyle(color: Colors.white)),
+              Text(t('Willkommen zurück!', 'Welcome back!'), style: TextStyle(color: AppColors.text)),
             ],
           ),
           content: Text(
             t('Schön, dass du wieder da bist! Starte locker mit einem Training – dein neues Wochenziel wartet schon.', 'Great to have you back! Ease in with a workout – your new weekly goal is waiting.'),
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: AppColors.t70),
           ),
           actions: [
             TextButton(
@@ -89,13 +90,13 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           title: Row(
             children: [
-              Icon(Icons.monitor_weight_outlined, color: Colors.cyanAccent),
+              Icon(Icons.monitor_weight_outlined, color: AppColors.cyan),
               SizedBox(width: 10),
               Text(t('Stimmt dein Gewicht noch?', 'Is your weight still correct?'),
-                  style: TextStyle(color: Colors.white, fontSize: 18)),
+                  style: TextStyle(color: AppColors.text, fontSize: 18)),
             ],
           ),
           content: editing
@@ -104,17 +105,17 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                   autofocus: true,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: AppColors.text),
+                  decoration: InputDecoration(
                     suffixText: 'kg',
-                    suffixStyle: TextStyle(color: Colors.white54),
+                    suffixStyle: TextStyle(color: AppColors.t54),
                   ),
                 )
               : Text(
                   weight != null
                       ? t('Aktuell gespeichert: ${weight.toStringAsFixed(0)} kg.\nDas Gewicht wird für die Kalorienberechnung genutzt.', 'Currently saved: ${weight.toStringAsFixed(0)} kg.\nYour weight is used to calculate calories.')
                       : t('Das Gewicht wird für die Kalorienberechnung genutzt.', 'Your weight is used to calculate calories.'),
-                  style: const TextStyle(color: Colors.white70),
+                  style: TextStyle(color: AppColors.t70),
                 ),
           actions: editing
               ? [
@@ -225,8 +226,8 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
     );
   }
 
-  static const _sectionStyle = TextStyle(
-    color: Colors.white38,
+  static TextStyle get _sectionStyle => TextStyle(
+    color: AppColors.t38,
     fontSize: 11,
     letterSpacing: 1.5,
     fontWeight: FontWeight.bold,
@@ -235,22 +236,22 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 12),
             ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [Colors.cyanAccent, Color(0xFF8E2DE2)],
+              shaderCallback: (bounds) => LinearGradient(
+                colors: [AppColors.cyan, Color(0xFF8E2DE2)],
               ).createShader(bounds),
-              child: const Text(
+              child: Text(
                 'WORKOUT HERO',
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  color: AppColors.text,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -258,7 +259,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
             const SizedBox(height: 4),
             Text(
               t('Bereit für dein Training?', 'Ready for your workout?'),
-              style: TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.t54, fontSize: 13),
             ),
             if (_loaded) ...[
               const SizedBox(height: 16),
@@ -266,7 +267,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                 children: [
                   _HeaderPill(
                     icon: Icons.bolt,
-                    color: Colors.cyanAccent,
+                    color: AppColors.cyan,
                     text: 'Level ${XpService.levelInfoFor(_totalXp).level}',
                   ),
                   const SizedBox(width: 10),
@@ -290,9 +291,9 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF17171F),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: AppColors.t12),
                 ),
                 child: Row(
                   children: [
@@ -308,8 +309,8 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                                 : t('Noch ${_weeklyGoal - _weekCount} Training${_weeklyGoal - _weekCount == 1 ? '' : 's'}', '${_weeklyGoal - _weekCount} more workout${_weeklyGoal - _weekCount == 1 ? '' : 's'}'),
                             style: TextStyle(
                               color: _weekCount >= _weeklyGoal
-                                  ? Colors.greenAccent
-                                  : Colors.white,
+                                  ? AppColors.green
+                                  : AppColors.text,
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
                             ),
@@ -317,8 +318,8 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                           const SizedBox(height: 4),
                           Text(
                             t('Ziel: $_weeklyGoal× pro Woche · änderbar in den Einstellungen', 'Goal: $_weeklyGoal× per week · change it in settings'),
-                            style: const TextStyle(
-                                color: Colors.white38, fontSize: 11.5),
+                            style: TextStyle(
+                                color: AppColors.t38, fontSize: 11.5),
                           ),
                         ],
                       ),
@@ -336,13 +337,13 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF17171F),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: AppColors.t12),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.star_border, color: Colors.white38, size: 28),
+                      Icon(Icons.star_border, color: AppColors.t38, size: 28),
                       SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -350,13 +351,13 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                           children: [
                             Text(t('Noch keine Favoriten', 'No favorites yet'),
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.text,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14)),
                             SizedBox(height: 4),
                             Text(
                               t('Geh zum Tab "Pläne" und tipp bei einem Plan auf den Stern. Er erscheint dann hier zum schnellen Starten.', 'Go to the "Plans" tab and tap the star on a plan. It will then appear here for quick starting.'),
-                              style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                              style: TextStyle(color: AppColors.t54, fontSize: 12.5),
                             ),
                           ],
                         ),
@@ -367,7 +368,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
               else
                 for (final plan in _favoritePlans) ...[
                   Material(
-                    color: const Color(0xFF17171F),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(18),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18),
@@ -389,19 +390,19 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(plan.name,
-                                      style: const TextStyle(
-                                          color: Colors.white,
+                                      style: TextStyle(
+                                          color: AppColors.text,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16)),
                                   const SizedBox(height: 2),
                                   Text(t('${plan.exercises.length} Übungen', '${plan.exercises.length} exercises'),
-                                      style: const TextStyle(
-                                          color: Colors.white54, fontSize: 12)),
+                                      style: TextStyle(
+                                          color: AppColors.t54, fontSize: 12)),
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_right,
-                                color: Colors.white38, size: 26),
+                            Icon(Icons.chevron_right,
+                                color: AppColors.t38, size: 26),
                           ],
                         ),
                       ),
@@ -440,12 +441,12 @@ class _WeeklyGoalRing extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('$done/$goal',
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: AppColors.text,
                         fontWeight: FontWeight.bold,
                         fontSize: 18)),
                 Text(t('Woche', 'Week'),
-                    style: TextStyle(color: Colors.white38, fontSize: 10)),
+                    style: TextStyle(color: AppColors.t38, fontSize: 10)),
               ],
             ),
           ),
@@ -472,7 +473,7 @@ class _RingPainter extends CustomPainter {
       2 * pi,
       false,
       Paint()
-        ..color = Colors.white10
+        ..color = AppColors.t10
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke,
     );
@@ -486,8 +487,8 @@ class _RingPainter extends CustomPainter {
         // Verlauf nur über den gefüllten Teil, beginnend oben (12 Uhr)
         transform: const GradientRotation(-pi / 2),
         colors: complete
-            ? const [Colors.green, Colors.greenAccent]
-            : const [Color(0xFF8E2DE2), Colors.cyanAccent],
+            ? [Colors.green, AppColors.green]
+            : [Color(0xFF8E2DE2), AppColors.cyan],
         stops: [0.0, value.clamp(0.02, 1.0).toDouble()],
       ).createShader(rect);
     // Gerade Enden zeichnen, sonst ragt die runde Kappe am Start in den
@@ -498,7 +499,7 @@ class _RingPainter extends CustomPainter {
     final center = arcRect.center;
     final r = arcRect.width / 2;
     final startColor = complete ? Colors.green : const Color(0xFF8E2DE2);
-    final endColor = complete ? Colors.greenAccent : Colors.cyanAccent;
+    final endColor = complete ? AppColors.green : AppColors.cyan;
     Offset at(double angle) => center + Offset(cos(angle), sin(angle)) * r;
     canvas.drawCircle(at(-pi / 2), stroke / 2, Paint()..color = startColor);
     canvas.drawCircle(
@@ -532,8 +533,8 @@ class _HeaderPill extends StatelessWidget {
           Icon(icon, color: color, size: 16),
           const SizedBox(width: 5),
           Text(text,
-              style: const TextStyle(
-                  color: Colors.white,
+              style: TextStyle(
+                  color: AppColors.text,
                   fontWeight: FontWeight.w600,
                   fontSize: 13)),
         ],

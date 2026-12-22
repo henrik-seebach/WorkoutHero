@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_session.dart';
 import '../../domain/exercise.dart';
 import '../../domain/set_result.dart';
@@ -180,7 +181,7 @@ class _PlanSummaryScreenState extends State<PlanSummaryScreen> {
         widget.earnedXp.values.fold<int>(0, (sum, xp) => sum + xp) + _bonusXp;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: widget.saveToHistory
           ? null
           : AppBar(backgroundColor: Colors.transparent),
@@ -195,16 +196,16 @@ class _PlanSummaryScreenState extends State<PlanSummaryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 8),
-                      const Icon(Icons.emoji_events,
-                          color: Colors.cyanAccent, size: 52),
+                      Icon(Icons.emoji_events,
+                          color: AppColors.cyan, size: 52),
                       const SizedBox(height: 10),
                       Text(
                         widget.saveToHistory
                             ? t('Trainingsplan abgeschlossen', 'Workout plan completed')
                             : widget.planName ?? t('Trainingsplan', 'Workout plan'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: Colors.white,
+                        style: TextStyle(
+                            color: AppColors.text,
                             fontSize: 20,
                             fontWeight: FontWeight.bold),
                       ),
@@ -214,22 +215,22 @@ class _PlanSummaryScreenState extends State<PlanSummaryScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF17171F),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                                color: Colors.cyanAccent.withValues(alpha: 0.4)),
+                                color: AppColors.cyan.withValues(alpha: 0.4)),
                           ),
                           child: Column(
                             children: [
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.bolt,
-                                      color: Colors.cyanAccent, size: 18),
+                                  Icon(Icons.bolt,
+                                      color: AppColors.cyan, size: 18),
                                   const SizedBox(width: 6),
                                   Text(t('+$totalEarnedXp XP insgesamt', '+$totalEarnedXp XP in total'),
-                                      style: const TextStyle(
-                                          color: Colors.white,
+                                      style: TextStyle(
+                                          color: AppColors.text,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14)),
                                 ],
@@ -237,8 +238,8 @@ class _PlanSummaryScreenState extends State<PlanSummaryScreen> {
                               if (_bonusXp > 0) ...[
                                 const SizedBox(height: 4),
                                 Text(t('davon +$_bonusXp Bonus für kompletten Plan', 'incl. +$_bonusXp bonus for the complete plan'),
-                                    style: const TextStyle(
-                                        color: Colors.white38, fontSize: 11)),
+                                    style: TextStyle(
+                                        color: AppColors.t38, fontSize: 11)),
                               ],
                             ],
                           ),
@@ -343,9 +344,9 @@ class _ExerciseResultTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Row(
         children: [
@@ -359,8 +360,8 @@ class _ExerciseResultTile extends StatelessWidget {
                   exercise.label,
                   style: TextStyle(
                     color: status == _ExStatus.notDone
-                        ? Colors.white38
-                        : Colors.white,
+                        ? AppColors.t38
+                        : AppColors.text,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -370,15 +371,15 @@ class _ExerciseResultTile extends StatelessWidget {
                       ? t('Nicht trainiert', 'Not trained')
                       : t('${sets!.length} Sätze · ${formatAmount(exercise, totalReps)}'
                           '${status == _ExStatus.partial ? " · Ziel nicht erreicht" : ""}', '${sets!.length} sets · ${formatAmount(exercise, totalReps)}' '${status == _ExStatus.partial ? " · target not reached" : ""}'),
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: AppColors.t54, fontSize: 12),
                 ),
               ],
             ),
           ),
           if (earnedXp != null)
             Text('+$earnedXp XP',
-                style: const TextStyle(
-                    color: Colors.cyanAccent,
+                style: TextStyle(
+                    color: AppColors.cyan,
                     fontWeight: FontWeight.w600,
                     fontSize: 12)),
         ],
@@ -398,19 +399,19 @@ class _StatBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Column(
         children: [
           Text(value,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+              style: TextStyle(
+                  color: AppColors.text, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white38, fontSize: 10, letterSpacing: 1)),
+              style: TextStyle(
+                  color: AppColors.t38, fontSize: 10, letterSpacing: 1)),
         ],
       ),
     );

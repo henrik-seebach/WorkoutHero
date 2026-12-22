@@ -117,7 +117,7 @@ enum Exercise {
   calfRaise(
     'Calf Raise',
     [MuscleWeight(MuscleGroup.calves, 1.0)],
-    EquipmentType.machine,
+    EquipmentType.bodyweight,
   ),
   gluteBridge(
     'Glute Bridge',
