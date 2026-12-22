@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../gym_mode/domain/badge_service.dart';
 import '../../domain/friends_service.dart';
@@ -12,9 +13,9 @@ class FriendProfileScreen extends StatelessWidget {
         'Bronze' => const Color(0xFFCD7F32),
         'Silber' => const Color(0xFFC0C0C0),
         'Gold' => const Color(0xFFFFD700),
-        'Platin' => Colors.cyanAccent,
+        'Platin' => AppColors.cyan,
         'Freigeschaltet' => Colors.amber,
-        _ => Colors.white24,
+        _ => AppColors.t24,
       };
 
   @override
@@ -26,30 +27,30 @@ class FriendProfileScreen extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF17171F),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: AppColors.t12),
             ),
             child: Column(
               children: [
                 Icon(icon, color: color, size: 20),
                 const SizedBox(height: 6),
                 Text(value,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: AppColors.text,
                         fontSize: 18,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
                 Text(label,
-                    style: const TextStyle(
-                        color: Colors.white38, fontSize: 9.5, letterSpacing: 1)),
+                    style: TextStyle(
+                        color: AppColors.t38, fontSize: 9.5, letterSpacing: 1)),
               ],
             ),
           ),
         );
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(backgroundColor: Colors.transparent),
       body: SafeArea(
         child: ListView(
@@ -62,8 +63,8 @@ class FriendProfileScreen extends StatelessWidget {
             const SizedBox(height: 14),
             Center(
               child: Text('@${profile.username}',
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: AppColors.text,
                       fontSize: 20,
                       fontWeight: FontWeight.bold)),
             ),
@@ -71,7 +72,7 @@ class FriendProfileScreen extends StatelessWidget {
             Center(
               child: Text(
                   'Level ${profile.level}',
-                  style: const TextStyle(color: Colors.cyanAccent, fontSize: 14)),
+                  style: TextStyle(color: AppColors.cyan, fontSize: 14)),
             ),
             const SizedBox(height: 24),
             Row(
@@ -83,20 +84,20 @@ class FriendProfileScreen extends StatelessWidget {
                     Icons.event_available, const Color(0xFFB57BFF)),
                 const SizedBox(width: 10),
                 stat('REPS', '${profile.totalReps}', Icons.fitness_center,
-                    Colors.cyanAccent),
+                    AppColors.cyan),
               ],
             ),
             const SizedBox(height: 28),
             Text(t('BESTE BADGES', 'TOP BADGES'),
                 style: TextStyle(
-                    color: Colors.white38,
+                    color: AppColors.t38,
                     fontSize: 11,
                     letterSpacing: 1,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             if (profile.topBadges.isEmpty)
               Text(t('Noch keine Badges freigeschaltet.', 'No badges unlocked yet.'),
-                  style: TextStyle(color: Colors.white38))
+                  style: TextStyle(color: AppColors.t38))
             else
               GridView.count(
                 crossAxisCount: 4,
@@ -116,7 +117,7 @@ class FriendProfileScreen extends StatelessWidget {
                               height: 52,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: const Color(0xFF17171F),
+                                color: AppColors.surface,
                                 border: Border.all(
                                     color: tierColor(b.tier).withValues(alpha: 0.7),
                                     width: 2),
@@ -128,8 +129,8 @@ class FriendProfileScreen extends StatelessWidget {
                             Text(defs[b.id]!.title,
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
-                                style: const TextStyle(
-                                    color: Colors.white70, fontSize: 9.5)),
+                                style: TextStyle(
+                                    color: AppColors.t70, fontSize: 9.5)),
                             Text(tierLabel(b.tier),
                                 style: TextStyle(
                                     color: tierColor(b.tier),

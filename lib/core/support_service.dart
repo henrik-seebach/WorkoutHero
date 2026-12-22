@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'l10n.dart';
@@ -39,8 +40,8 @@ class SupportService {
     final text = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
-        title: Text(title, style: const TextStyle(color: Colors.white)),
+        backgroundColor: AppColors.surface,
+        title: Text(title, style: TextStyle(color: AppColors.text)),
         content: SingleChildScrollView(
           child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -48,7 +49,7 @@ class SupportService {
           children: [
             if (intro != null) ...[
               Text(intro,
-                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                  style: TextStyle(color: AppColors.t54, fontSize: 13)),
               const SizedBox(height: 12),
             ],
             TextField(
@@ -57,12 +58,12 @@ class SupportService {
               maxLines: 4,
               minLines: 3,
               maxLength: 2000,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.text),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: AppColors.t38),
                 filled: true,
-                fillColor: const Color(0xFF0D0D12),
+                fillColor: AppColors.bg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../app_shell.dart';
 import '../../../../core/l10n.dart';
 
@@ -18,7 +19,7 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
   static List<(IconData, Color, String, String)> get _pages => [
     (
       Icons.camera_alt_outlined,
-      Colors.cyanAccent,
+      AppColors.cyan,
       t('Deine Kamera zählt mit', 'Your camera counts along'),
       t('Workout Hero erkennt deine Bewegungen und zählt deine Wiederholungen automatisch. '
           'Die Auswertung passiert nur auf deinem Handy – es wird nichts aufgenommen oder hochgeladen.', 'Workout Hero recognizes your movements and counts your reps automatically. ' 'Everything is processed on your phone only – nothing is recorded or uploaded.')
@@ -32,7 +33,7 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
     ),
     (
       Icons.edit_note,
-      Colors.greenAccent,
+      AppColors.green,
       t('Wiederholungen korrigieren', 'Correct your reps'),
       t('Mal falsch gezählt? Kein Problem: In der Zusammenfassung nach der Übung tippst du einfach auf einen Satz und passt die Wiederholungen an.', 'Miscounted? No problem: in the summary after the exercise, just tap a set and adjust the reps.')
     ),
@@ -65,7 +66,7 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
   Widget build(BuildContext context) {
     final last = _page == _pages.length - 1;
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -95,15 +96,15 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
                         const SizedBox(height: 40),
                         Text(title,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: AppColors.text,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold)),
                         const SizedBox(height: 16),
                         Text(text,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: Colors.white70,
+                            style: TextStyle(
+                                color: AppColors.t70,
                                 fontSize: 15,
                                 height: 1.45)),
                       ],
@@ -122,7 +123,7 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
                   width: active ? 22 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: active ? const Color(0xFF8E2DE2) : Colors.white24,
+                    color: active ? const Color(0xFF8E2DE2) : AppColors.t24,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 );
@@ -159,7 +160,7 @@ class _IntroTourScreenState extends State<IntroTourScreen> {
                     TextButton(
                       onPressed: _finish,
                       child: Text(t('Überspringen', 'Skip'),
-                          style: TextStyle(color: Colors.white54)),
+                          style: TextStyle(color: AppColors.t54)),
                     ),
                   ],
                 ],

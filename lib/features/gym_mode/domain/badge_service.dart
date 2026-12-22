@@ -1,6 +1,7 @@
 import 'exercise.dart';
 import 'workout_history.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/l10n.dart';
 
 class BadgeTier {
@@ -272,9 +273,9 @@ Color badgeTierColor(String tier) => switch (tier) {
       'Bronze' => const Color(0xFFCD7F32),
       'Silber' => const Color(0xFFC0C0C0),
       'Gold' => const Color(0xFFFFD700),
-      'Platin' => Colors.cyanAccent,
+      'Platin' => AppColors.cyan,
       'Freigeschaltet' => Colors.amber,
-      _ => Colors.white24,
+      _ => AppColors.t24,
     };
 
 /// Stufen-Namen sind intern deutsch (Schlüssel) – hier für die Anzeige übersetzen.

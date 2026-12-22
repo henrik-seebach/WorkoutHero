@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -87,7 +88,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(backgroundColor: Colors.transparent),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -95,13 +96,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.mark_email_read_outlined,
-                  color: Colors.cyanAccent, size: 56),
+              Icon(Icons.mark_email_read_outlined,
+                  color: AppColors.cyan, size: 56),
               const SizedBox(height: 16),
               Text(t('E-Mail bestätigen', 'Confirm your email'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: AppColors.text,
                       fontSize: 24,
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
@@ -109,16 +110,16 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 t('Wir haben einen Bestätigungscode an ${widget.email} geschickt.',
                     'We sent a confirmation code to ${widget.email}.'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white54, fontSize: 14),
+                style: TextStyle(color: AppColors.t54, fontSize: 14),
               ),
               const SizedBox(height: 16),
               const SpamHint(),
               const SizedBox(height: 20),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF17171F),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: AppColors.t12),
                 ),
                 child: TextField(
                   controller: _codeCtrl,
@@ -126,12 +127,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   keyboardType: TextInputType.number,
                   maxLength: 10,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 26, letterSpacing: 8),
-                  decoration: const InputDecoration(
+                  style: TextStyle(
+                      color: AppColors.text, fontSize: 26, letterSpacing: 8),
+                  decoration: InputDecoration(
                     counterText: '',
                     hintText: 'Code',
-                    hintStyle: TextStyle(color: Colors.white24, letterSpacing: 8),
+                    hintStyle: TextStyle(color: AppColors.t24, letterSpacing: 8),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(vertical: 16),
                   ),
@@ -148,7 +149,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 const SizedBox(height: 14),
                 Text(_info!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.greenAccent, fontSize: 13)),
+                    style: TextStyle(color: AppColors.green, fontSize: 13)),
               ],
               const SizedBox(height: 28),
               SizedBox(
@@ -162,7 +163,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         borderRadius: BorderRadius.circular(16)),
                   ),
                   child: _loading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
@@ -175,7 +176,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               TextButton(
                 onPressed: _loading ? null : _resend,
                 child: Text(t('Code erneut senden', 'Resend code'),
-                    style: const TextStyle(color: Colors.white54)),
+                    style: TextStyle(color: AppColors.t54)),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_session.dart';
 import '../../domain/exercise.dart';
 import 'set_config_screen.dart';
@@ -28,12 +29,12 @@ class PlanProgressScreen extends StatelessWidget {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: const Color(0xFF17171F),
+      backgroundColor: AppColors.surface,
       title: Text(t('Training wirklich beenden?', 'Really end the workout?'),
-          style: TextStyle(color: Colors.white)),
+          style: TextStyle(color: AppColors.text)),
       content: Text(
         t('Noch offen: ${missing.map((e) => e.label).join(", ")}', 'Still open: ${missing.map((e) => e.label).join(", ")}'),
-        style: const TextStyle(color: Colors.white70),
+        style: TextStyle(color: AppColors.t70),
       ),
       actions: [
         TextButton(
@@ -69,7 +70,7 @@ class PlanProgressScreen extends StatelessWidget {
         _confirmFinish(context);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF0D0D12),
+        backgroundColor: AppColors.bg,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           automaticallyImplyLeading: false, // Nie ein Pfeil hier
@@ -92,7 +93,7 @@ class PlanProgressScreen extends StatelessWidget {
               children: [
                 Text(
                   t('Wähle die nächste Übung', 'Choose the next exercise'),
-                  style: TextStyle(color: Colors.white38, fontSize: 13),
+                  style: TextStyle(color: AppColors.t38, fontSize: 13),
                 ),
                 const SizedBox(height: 14),
                 Expanded(
@@ -129,8 +130,8 @@ class PlanProgressScreen extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                        side: const BorderSide(color: Colors.white24),
+                        foregroundColor: AppColors.t70,
+                        side: BorderSide(color: AppColors.t24),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -181,7 +182,7 @@ class _ExerciseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF17171F),
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -190,13 +191,13 @@ class _ExerciseRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: AppColors.t12),
           ),
           child: Row(
             children: [
               Icon(
                 done ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: done ? Colors.green : Colors.white38,
+                color: done ? Colors.green : AppColors.t38,
                 size: 22,
               ),
               const SizedBox(width: 14),
@@ -204,15 +205,15 @@ class _ExerciseRow extends StatelessWidget {
                 child: Text(
                   exercise.label,
                   style: TextStyle(
-                    color: done ? Colors.white38 : Colors.white,
+                    color: done ? AppColors.t38 : AppColors.text,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
               ),
               if (!done)
-                const Icon(Icons.chevron_right,
-                    color: Colors.white24, size: 22),
+                Icon(Icons.chevron_right,
+                    color: AppColors.t24, size: 22),
             ],
           ),
         ),

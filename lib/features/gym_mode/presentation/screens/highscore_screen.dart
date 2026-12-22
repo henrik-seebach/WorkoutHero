@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/exercise.dart';
 import '../../domain/exercise_tracking_config.dart';
 import '../../domain/highscore.dart';
@@ -24,7 +25,7 @@ class HighscoreScreen extends StatelessWidget {
     final timed = exercise.isTimed;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text('${exercise.label} · Highscores'),
@@ -35,7 +36,7 @@ class HighscoreScreen extends StatelessWidget {
           if (snapshot.hasError) {
             return Center(
               child: Text(t('Highscores konnten nicht geladen werden.', 'Highscores could not be loaded.'),
-                  style: TextStyle(color: Colors.white54)),
+                  style: TextStyle(color: AppColors.t54)),
             );
           }
           if (!snapshot.hasData) {
@@ -47,7 +48,7 @@ class HighscoreScreen extends StatelessWidget {
               child: Text(
                 t('Noch keine Highscores.\nSchließ eine Übung ab, um zu starten.', 'No highscores yet.\nFinish an exercise to get started.'),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: AppColors.t54),
               ),
             );
           }
@@ -77,7 +78,7 @@ class HighscoreScreen extends StatelessWidget {
                     child: _SummaryTile(
                       label: timed ? t('ZEIT GESAMT', 'TOTAL TIME') : t('REPS GESAMT', 'TOTAL REPS'),
                       value: timed ? formatSeconds(allTimeTotal) : '$allTimeTotal',
-                      color: Colors.cyanAccent,
+                      color: AppColors.cyan,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -93,7 +94,7 @@ class HighscoreScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(t('PRO GEWICHT', 'PER WEIGHT'),
                   style: TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.t38,
                       fontSize: 11,
                       letterSpacing: 1,
                       fontWeight: FontWeight.bold)),
@@ -102,12 +103,12 @@ class HighscoreScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF17171F),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: e.bestSetReps == allTimeBest
                           ? Colors.amber.withValues(alpha: 0.5)
-                          : Colors.white12,
+                          : AppColors.t12,
                     ),
                   ),
                   child: Row(
@@ -123,14 +124,14 @@ class HighscoreScreen extends StatelessWidget {
                           children: [
                             Text(
                               _formatWeight(e.weight),
-                              style: const TextStyle(
-                                  color: Colors.white,
+                              style: TextStyle(
+                                  color: AppColors.text,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold),
                             ),
-                            const Text('kg',
+                            Text('kg',
                                 style: TextStyle(
-                                    color: Colors.white54, fontSize: 10)),
+                                    color: AppColors.t54, fontSize: 10)),
                           ],
                         ),
                       ),
@@ -148,23 +149,23 @@ class HighscoreScreen extends StatelessWidget {
                                   timed
                                       ? formatSeconds(e.bestSetReps)
                                       : t('${e.bestSetReps} Reps${isDual ? ' pro Arm' : ''}', '${e.bestSetReps} reps${isDual ? ' per arm' : ''}'),
-                                  style: const TextStyle(
-                                      color: Colors.white,
+                                  style: TextStyle(
+                                      color: AppColors.text,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(t('bester Satz', 'best set'),
                                     style: TextStyle(
-                                        color: Colors.white38, fontSize: 11)),
+                                        color: AppColors.t38, fontSize: 11)),
                               ],
                             ),
                             const SizedBox(height: 4),
                             Text(
                               t('${timed ? formatSeconds(e.totalReps) : '${e.totalReps} Reps'} insgesamt'
                               '${e.bestSetAt != null ? ' · Rekord am ${_formatDate(e.bestSetAt!)}' : ''}', '${timed ? formatSeconds(e.totalReps) : '${e.totalReps} reps'} in total' '${e.bestSetAt != null ? ' · record on ${_formatDate(e.bestSetAt!)}' : ''}'),
-                              style: const TextStyle(
-                                  color: Colors.white54, fontSize: 12),
+                              style: TextStyle(
+                                  color: AppColors.t54, fontSize: 12),
                             ),
                           ],
                         ),
@@ -195,9 +196,9 @@ class _SummaryTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: Column(
         children: [
@@ -207,8 +208,8 @@ class _SummaryTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: Colors.white38, fontSize: 9, letterSpacing: 0.8)),
+              style: TextStyle(
+                  color: AppColors.t38, fontSize: 9, letterSpacing: 0.8)),
         ],
       ),
     );

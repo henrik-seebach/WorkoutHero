@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/support_service.dart';
 import '../../domain/exercise.dart';
 import '../../domain/workout_plan.dart';
@@ -84,7 +85,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
 
     await showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF17171F),
+      backgroundColor: AppColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -103,10 +104,10 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                     children: [
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             'Filter',
                             style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold),
                           ),
@@ -125,7 +126,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                       const SizedBox(height: 16),
                       Text(t('MUSKELGRUPPE', 'MUSCLE GROUP'),
                           style: TextStyle(
-                              color: Colors.white38,
+                              color: AppColors.t38,
                               fontSize: 11,
                               letterSpacing: 1,
                               fontWeight: FontWeight.bold)),
@@ -146,7 +147,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                       const SizedBox(height: 20),
                       Text(t('ÜBUNGSART', 'EXERCISE TYPE'),
                           style: TextStyle(
-                              color: Colors.white38,
+                              color: AppColors.t38,
                               fontSize: 11,
                               letterSpacing: 1,
                               fontWeight: FontWeight.bold)),
@@ -219,7 +220,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Übungen', 'Exercises')),
@@ -233,31 +234,31 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                 controller: _searchCtrl,
                 onChanged: (v) => setState(() => _query = v),
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.text),
                 decoration: InputDecoration(
                   hintText: t('Übung suchen …', 'Search exercise …'),
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                  hintStyle: TextStyle(color: AppColors.t38),
+                  prefixIcon: Icon(Icons.search, color: AppColors.t54),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white38, size: 18),
+                          icon: Icon(Icons.close, color: AppColors.t38, size: 18),
                           onPressed: () => setState(() {
                             _searchCtrl.clear();
                             _query = '';
                           }),
                         ),
                   filled: true,
-                  fillColor: const Color(0xFF17171F),
+                  fillColor: AppColors.surface,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.white12),
+                    borderSide: BorderSide(color: AppColors.t12),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.white12),
+                    borderSide: BorderSide(color: AppColors.t12),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -272,7 +273,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                 children: [
                   Expanded(
                     child: Material(
-                      color: const Color(0xFF17171F),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
@@ -282,19 +283,19 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                               horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.white12),
+                            border: Border.all(color: AppColors.t12),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.tune,
-                                  color: Colors.white70, size: 18),
+                              Icon(Icons.tune,
+                                  color: AppColors.t70, size: 18),
                               const SizedBox(width: 10),
                               Text(
                                 _activeFilterCount == 0
                                     ? t('Alle Übungen', 'All exercises')
                                     : t('$_activeFilterCount Filter aktiv', '$_activeFilterCount filters active'),
-                                style: const TextStyle(
-                                    color: Colors.white70, fontSize: 13),
+                                style: TextStyle(
+                                    color: AppColors.t70, fontSize: 13),
                               ),
                               const Spacer(),
                               if (_activeFilterCount > 0)
@@ -303,8 +304,8 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                                     _muscleFilter = null;
                                     _equipmentFilter = null;
                                   }),
-                                  child: const Icon(Icons.close,
-                                      color: Colors.white38, size: 18),
+                                  child: Icon(Icons.close,
+                                      color: AppColors.t38, size: 18),
                                 ),
                             ],
                           ),
@@ -335,7 +336,7 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                               child: Text(
                                 t('Keine Übung gefunden.', 'No exercise found.'),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.white54),
+                                style: TextStyle(color: AppColors.t54),
                               ),
                             ),
                           OutlinedButton.icon(
@@ -347,12 +348,12 @@ class _ExerciseSelectScreenState extends State<ExerciseSelectScreen> {
                               t('Dir fehlt eine Übung? Schreib kurz, welche – wir nehmen sie in die App auf.', 'Missing an exercise? Tell us which one – we\'ll add it to the app.'),
                           hint: t('z.B. Hip Thrust mit Langhantel', 'e.g. barbell hip thrust'),
                         ),
-                        icon: const Icon(Icons.add_circle_outline,
-                            color: Colors.white70),
+                        icon: Icon(Icons.add_circle_outline,
+                            color: AppColors.t70),
                         label: Text(t('Übung fehlt? Jetzt anfragen', 'Missing an exercise? Request it'),
-                            style: TextStyle(color: Colors.white70)),
+                            style: TextStyle(color: AppColors.t70)),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.white24),
+                          side: BorderSide(color: AppColors.t24),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14)),
@@ -385,7 +386,7 @@ class _SheetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? const Color(0xFF8E2DE2) : const Color(0xFF0D0D12),
+      color: active ? const Color(0xFF8E2DE2) : AppColors.bg,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -395,12 +396,12 @@ class _SheetChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-                color: active ? Colors.transparent : Colors.white12),
+                color: active ? Colors.transparent : AppColors.t12),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: active ? Colors.white : Colors.white70,
+              color: active ? Colors.white : AppColors.t70,
               fontWeight: FontWeight.w600,
               fontSize: 12.5,
             ),
@@ -421,7 +422,7 @@ class _ExerciseCard extends StatelessWidget {
     final enabled = exercise.isAvailable;
 
     return Material(
-      color: const Color(0xFF17171F),
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: enabled
@@ -439,7 +440,7 @@ class _ExerciseCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: AppColors.t12),
           ),
           child: Row(
             children: [
@@ -464,7 +465,7 @@ class _ExerciseCard extends StatelessWidget {
                     Text(
                       exercise.label,
                       style: TextStyle(
-                        color: enabled ? Colors.white : Colors.white38,
+                        color: enabled ? AppColors.text : AppColors.t38,
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
                       ),
@@ -478,13 +479,13 @@ class _ExerciseCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.white10,
+                                  color: AppColors.t10,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
                                   g.label,
-                                  style: const TextStyle(
-                                      color: Colors.white54, fontSize: 9.5),
+                                  style: TextStyle(
+                                      color: AppColors.t54, fontSize: 9.5),
                                 ),
                               ))
                           .toList(),
@@ -501,7 +502,7 @@ class _ExerciseCard extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: AppColors.t12),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
@@ -525,19 +526,19 @@ class _ExerciseCard extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: AppColors.t12),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.add,
-                          color: Colors.white70, size: 18),
+                      icon: Icon(Icons.add,
+                          color: AppColors.t70, size: 18),
                       onPressed: () => _addToPlan(context, exercise),
                     ),
                   ),
                 ],
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.chevron_right, color: Colors.white24, size: 22),
+              Icon(Icons.chevron_right, color: AppColors.t24, size: 22),
             ],
           ),
         ),
@@ -560,12 +561,12 @@ Future<void> _addToPlan(BuildContext context, Exercise exercise) async {
   final selected = await showDialog<WorkoutPlan>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: const Color(0xFF17171F),
+      backgroundColor: AppColors.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       title: Text(t('${exercise.label} hinzufügen zu…', 'Add ${exercise.label} to…'),
-          style: const TextStyle(color: Colors.white, fontSize: 16)),
+          style: TextStyle(color: AppColors.text, fontSize: 16)),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -576,14 +577,14 @@ Future<void> _addToPlan(BuildContext context, Exercise exercise) async {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 title: Text(plans[i].name,
-                    style: const TextStyle(color: Colors.white)),
+                    style: TextStyle(color: AppColors.text)),
                 subtitle: Text(t('${plans[i].exercises.length} Übungen', '${plans[i].exercises.length} exercises'),
                     style:
-                        const TextStyle(color: Colors.white38, fontSize: 12)),
+                        TextStyle(color: AppColors.t38, fontSize: 12)),
                 onTap: () => Navigator.pop(ctx, plans[i]),
               ),
               if (i < plans.length - 1)
-                const Divider(color: Colors.white12, height: 1),
+                Divider(color: AppColors.t12, height: 1),
             ],
           ],
         ),
@@ -604,12 +605,12 @@ Future<void> _addToPlan(BuildContext context, Exercise exercise) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         title: Text(t('Nochmal hinzufügen?', 'Add again?'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: Text(
           t('"${exercise.label}" ist bereits in "${selected.name}". Trotzdem nochmal hinzufügen?', '"${exercise.label}" is already in "${selected.name}". Add it again anyway?'),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: AppColors.t70),
         ),
         actions: [
           TextButton(

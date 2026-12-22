@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_config.dart';
 import 'user_prefs_service.dart';
@@ -34,8 +35,8 @@ class _AuthGateState extends State<AuthGate> {
           future: UserPrefsService.isOnboarded(),
           builder: (context, onboardedSnapshot) {
             if (!onboardedSnapshot.hasData) {
-              return const Scaffold(
-                backgroundColor: Color(0xFF0D0D12),
+              return Scaffold(
+                backgroundColor: AppColors.bg,
                 body: Center(child: CircularProgressIndicator()),
               );
             }

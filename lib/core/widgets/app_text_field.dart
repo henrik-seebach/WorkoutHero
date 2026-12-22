@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 import '../l10n.dart';
 
@@ -31,19 +32,19 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: TextField(
         controller: widget.controller,
         obscureText: widget.obscure && !_visible,
         keyboardType: widget.keyboardType,
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: AppColors.text),
         decoration: InputDecoration(
           prefixIcon: widget.icon == null
               ? null
-              : Icon(widget.icon, color: Colors.white38, size: 20),
+              : Icon(widget.icon, color: AppColors.t38, size: 20),
           suffixIcon: widget.obscure
               ? IconButton(
                   tooltip: _visible
@@ -53,14 +54,14 @@ class _AppTextFieldState extends State<AppTextField> {
                     _visible
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
-                    color: Colors.white38,
+                    color: AppColors.t38,
                     size: 20,
                   ),
                   onPressed: () => setState(() => _visible = !_visible),
                 )
               : null,
           hintText: widget.hint,
-          hintStyle: const TextStyle(color: Colors.white38),
+          hintStyle: TextStyle(color: AppColors.t38),
           border: InputBorder.none,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -93,7 +94,7 @@ class SpamHint extends StatelessWidget {
             child: Text(
               t('Keine E-Mail bekommen? Schau unbedingt in deinem Spam-Ordner nach. Die Mail kommt von workoutherosupport@gmail.com. Markiere sie am besten als „Kein Spam“.',
                   'No email? Please check your spam folder. The email comes from workoutherosupport@gmail.com. Marking it as "Not spam" helps.'),
-              style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.35),
+              style: TextStyle(color: AppColors.text, fontSize: 13, height: 1.35),
             ),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/user_prefs_service.dart';
 import 'intro_tour_screen.dart';
 import '../../../../core/l10n.dart';
@@ -85,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: widget.isEditing
           ? AppBar(backgroundColor: Colors.transparent, title: Text(t('Körperdaten', 'Body data')))
           : null,
@@ -99,10 +100,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 if (!widget.isEditing) ...[
                   const SizedBox(height: 12),
                   Text(t('Erzähl uns von dir', 'Tell us about yourself'),
-                      style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: AppColors.text, fontSize: 22, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Text(t('Damit wir deine Werte besser einordnen können.', 'So we can put your stats into context.'),
-                      style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      style: TextStyle(color: AppColors.t54, fontSize: 13)),
                   const SizedBox(height: 32),
                 ],
                 Row(
@@ -113,7 +114,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(t('GESCHLECHT', 'GENDER'), style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                Text(t('GESCHLECHT', 'GENDER'), style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -125,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   )).toList(),
                 ),
                 const SizedBox(height: 24),
-                Text(t('ERFAHRUNG', 'EXPERIENCE'), style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                Text(t('ERFAHRUNG', 'EXPERIENCE'), style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -142,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   )).toList(),
                 ),
                 const SizedBox(height: 24),
-                Text(t('ZIEL', 'GOAL'), style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                Text(t('ZIEL', 'GOAL'), style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -154,10 +155,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   )).toList(),
                 ),
                 const SizedBox(height: 24),
-                Text(t('WOCHENZIEL', 'WEEKLY GOAL'), style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                Text(t('WOCHENZIEL', 'WEEKLY GOAL'), style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(t('Wie oft willst du pro Woche trainieren?', 'How often do you want to train per week?'),
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(color: AppColors.t54, fontSize: 12)),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -175,12 +176,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: active ? const Color(0xFF8E2DE2) : const Color(0xFF17171F),
-                          border: Border.all(color: active ? Colors.transparent : Colors.white12),
+                          color: active ? const Color(0xFF8E2DE2) : AppColors.surface,
+                          border: Border.all(color: active ? Colors.transparent : AppColors.t12),
                         ),
                         child: Text('$n',
                             style: TextStyle(
-                                color: active ? Colors.white : Colors.white70,
+                                color: active ? Colors.white : AppColors.t70,
                                 fontWeight: FontWeight.bold)),
                       ),
                     );
@@ -203,7 +204,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Icon(Icons.health_and_safety_outlined, color: Colors.orangeAccent, size: 20),
                             SizedBox(width: 8),
                             Text(t('Gesundheitshinweis', 'Health notice'),
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                style: TextStyle(color: AppColors.text, fontWeight: FontWeight.bold)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -212,7 +213,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           'Verletzungen oder Beschwerden hast, sprich vor dem Training mit einer Ärztin oder einem Arzt. '
                           'Hör auf deinen Körper und brich bei Schmerzen, Schwindel oder Atemnot sofort ab. '
                           'Kalorienangaben sind nur Schätzungen.', 'Workout Hero is no substitute for medical advice. If you have pre-existing conditions, ' 'injuries or complaints, talk to a doctor before training. ' 'Listen to your body and stop immediately if you feel pain, dizziness or shortness of breath. ' 'Calorie figures are only estimates.'),
-                          style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4),
+                          style: TextStyle(color: AppColors.t70, fontSize: 12.5, height: 1.4),
                         ),
                         const SizedBox(height: 4),
                         InkWell(
@@ -226,7 +227,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               Expanded(
                                 child: Text(t('Gelesen und verstanden – ich trainiere auf eigene Verantwortung.', 'Read and understood – I train at my own risk.'),
-                                    style: TextStyle(color: Colors.white, fontSize: 13)),
+                                    style: TextStyle(color: AppColors.text, fontSize: 13)),
                               ),
                             ],
                           ),
@@ -269,18 +270,18 @@ class _NumberField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+        Text(label, style: TextStyle(color: AppColors.t38, fontSize: 11)),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF17171F),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: AppColors.t12),
           ),
           child: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: AppColors.text),
             decoration: const InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -301,7 +302,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? const Color(0xFF8E2DE2) : const Color(0xFF17171F),
+      color: active ? const Color(0xFF8E2DE2) : AppColors.surface,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -310,9 +311,9 @@ class _Chip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: active ? Colors.transparent : Colors.white12),
+            border: Border.all(color: active ? Colors.transparent : AppColors.t12),
           ),
-          child: Text(label, style: TextStyle(color: active ? Colors.white : Colors.white70, fontWeight: FontWeight.w600, fontSize: 12.5)),
+          child: Text(label, style: TextStyle(color: active ? Colors.white : AppColors.t70, fontWeight: FontWeight.w600, fontSize: 12.5)),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../social/domain/friends_service.dart';
@@ -99,7 +100,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(backgroundColor: Colors.transparent),
       body: SafeArea(
         child: Padding(
@@ -112,21 +113,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   t('Konto erstellen', 'Create account'),
                   style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.text,
                       fontSize: 24,
                       fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   t('Starte deine Fitness-Reise', 'Start your fitness journey'),
-                  style: TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: AppColors.t54, fontSize: 14),
                 ),
                 const SizedBox(height: 32),
                 _RegField(controller: _usernameController, hint: t('Benutzername', 'Username'), icon: Icons.alternate_email),
                 Padding(
                   padding: EdgeInsets.only(top: 6, left: 4),
                   child: Text(t('Darüber finden dich Freunde. 3–20 Zeichen: a–z, 0–9, _', 'Friends find you by this. 3–20 characters: a–z, 0–9, _'),
-                      style: TextStyle(color: Colors.white38, fontSize: 11.5)),
+                      style: TextStyle(color: AppColors.t38, fontSize: 11.5)),
                 ),
                 const SizedBox(height: 14),
                 _RegField(controller: _emailController, hint: t('E-Mail', 'Email'), icon: Icons.email_outlined),
@@ -160,13 +161,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
                     child: Text.rich(
                       TextSpan(
-                        style: TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: AppColors.t38, fontSize: 12),
                         children: [
                           TextSpan(text: t('Mit der Registrierung akzeptierst du unsere ', 'By signing up you accept our ')),
                           TextSpan(
                             text: t('Datenschutzerklärung', 'privacy policy'),
                             style: TextStyle(
-                                color: Colors.white70,
+                                color: AppColors.t70,
                                 decoration: TextDecoration.underline),
                           ),
                           TextSpan(text: '.'),

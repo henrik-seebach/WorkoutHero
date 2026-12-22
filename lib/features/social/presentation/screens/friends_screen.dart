@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../domain/friends_service.dart';
 import 'friend_profile_screen.dart';
 import '../../../../core/l10n.dart';
 
-const _bg = Color(0xFF0D0D12);
-const _card = Color(0xFF17171F);
+Color get _bg => AppColors.bg;
+Color get _card => AppColors.surface;
 const _purple = Color(0xFF8E2DE2);
 
 class FriendsScreen extends StatefulWidget {
@@ -104,7 +105,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _card,
         title: Text(t('${r.profile.username} entfernen?', 'Remove ${r.profile.username}?'),
-            style: const TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -130,23 +131,23 @@ class _FriendsScreenState extends State<FriendsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
           backgroundColor: _card,
-          title: Text(t('Benutzername', 'Username'), style: TextStyle(color: Colors.white)),
+          title: Text(t('Benutzername', 'Username'), style: TextStyle(color: AppColors.text)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 t('Damit dich Freunde finden können. 3–20 Zeichen, nur Kleinbuchstaben, Zahlen und _.', 'So friends can find you. 3–20 characters, only lowercase letters, numbers and _.'),
-                style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                style: TextStyle(color: AppColors.t54, fontSize: 12.5),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: ctrl,
                 autofocus: true,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.text),
                 decoration: InputDecoration(
                   prefixText: '@',
-                  prefixStyle: const TextStyle(color: Colors.white54),
+                  prefixStyle: TextStyle(color: AppColors.t54),
                   errorText: error,
                 ),
               ),
@@ -194,7 +195,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
             TextButton(
               onPressed: _pickUsername,
               child: Text('@$_username',
-                  style: const TextStyle(color: Colors.white54)),
+                  style: TextStyle(color: AppColors.t54)),
             ),
         ],
       ),
@@ -217,16 +218,16 @@ class _FriendsScreenState extends State<FriendsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.group_outlined, color: Colors.white38, size: 64),
+          Icon(Icons.group_outlined, color: AppColors.t38, size: 64),
           const SizedBox(height: 16),
           Text(t('Leg einen Benutzernamen fest', 'Choose a username'),
               style: TextStyle(
-                  color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  color: AppColors.text, fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(
             t('Darüber können dich Freunde finden und dein Level, deinen Streak und deine besten Badges sehen.', 'Friends can find you by it and see your level, your streak and your top badges.'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white54, fontSize: 13),
+            style: TextStyle(color: AppColors.t54, fontSize: 13),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -252,8 +253,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Widget _section(String t) => Padding(
         padding: const EdgeInsets.only(top: 24, bottom: 10),
         child: Text(t,
-            style: const TextStyle(
-                color: Colors.white38,
+            style: TextStyle(
+                color: AppColors.t38,
                 fontSize: 11,
                 letterSpacing: 1,
                 fontWeight: FontWeight.bold)),
@@ -269,11 +270,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
         TextField(
           controller: _searchCtrl,
           onChanged: _onSearchChanged,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.text),
           decoration: InputDecoration(
             hintText: t('Benutzername suchen …', 'Search username …'),
-            hintStyle: const TextStyle(color: Colors.white38),
-            prefixIcon: const Icon(Icons.search, color: Colors.white38),
+            hintStyle: TextStyle(color: AppColors.t38),
+            prefixIcon: Icon(Icons.search, color: AppColors.t38),
             suffixIcon: _searching
                 ? const Padding(
                     padding: EdgeInsets.all(14),
@@ -303,8 +304,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       : incomingIds.contains(p.id)
                           ? _StatusText(t('Hat dich angefragt', 'Requested you'))
                           : IconButton(
-                              icon: const Icon(Icons.person_add_alt_1,
-                                  color: Colors.cyanAccent),
+                              icon: Icon(Icons.person_add_alt_1,
+                                  color: AppColors.cyan),
                               onPressed: () => _sendRequest(p),
                             ),
             ),
@@ -312,7 +313,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
           Padding(
             padding: EdgeInsets.only(top: 16),
             child: Text(t('Niemand gefunden.', 'No one found.'),
-                style: TextStyle(color: Colors.white38)),
+                style: TextStyle(color: AppColors.t38)),
           ),
         ],
         if (_incoming.isNotEmpty) ...[
@@ -324,11 +325,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white38),
+                    icon: Icon(Icons.close, color: AppColors.t38),
                     onPressed: () => _decline(r),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.check_circle, color: Colors.greenAccent),
+                    icon: Icon(Icons.check_circle, color: AppColors.green),
                     onPressed: () => _accept(r),
                   ),
                 ],
@@ -342,11 +343,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
             decoration: BoxDecoration(
               color: _card,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: AppColors.t12),
             ),
             child: Text(
               t('Noch keine Freunde. Such oben nach einem Benutzernamen und schick eine Anfrage.', 'No friends yet. Search for a username above and send a request.'),
-              style: TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.t54, fontSize: 13),
             ),
           )
         else
@@ -358,13 +359,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 builder: (_) => FriendProfileScreen(profile: f.profile),
               )),
               onLongPress: () => _removeFriend(f),
-              trailing: const Icon(Icons.chevron_right, color: Colors.white24),
+              trailing: Icon(Icons.chevron_right, color: AppColors.t24),
             ),
         if (_friends.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(t('Lange drücken zum Entfernen', 'Long-press to remove'),
-                style: TextStyle(color: Colors.white24, fontSize: 11)),
+                style: TextStyle(color: AppColors.t24, fontSize: 11)),
           ),
       ],
     );
@@ -378,7 +379,7 @@ class _StatusText extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: Text(text,
-            style: const TextStyle(color: Colors.white38, fontSize: 12)),
+            style: TextStyle(color: AppColors.t38, fontSize: 12)),
       );
 }
 
@@ -420,14 +421,14 @@ class _PersonTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('@${profile.username}',
-                          style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.bold)),
+                          style: TextStyle(
+                              color: AppColors.text, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 2),
                       Text(
                         showStreak
                             ? 'Level ${profile.level} · 🔥 ${profile.streak}'
                             : 'Level ${profile.level}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: TextStyle(color: AppColors.t54, fontSize: 12),
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/support_service.dart';
 import '../../core/l10n.dart';
 
@@ -86,7 +87,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Datenschutz', 'Privacy')),
@@ -97,23 +98,23 @@ class PrivacyPolicyScreen extends StatelessWidget {
           children: [
             Text(t('Datenschutzerklärung', 'Privacy policy'),
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.text,
                     fontSize: 22,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(t('Stand: Dezember 2026', 'Last updated: December 2026'),
-                style: TextStyle(color: Colors.white38, fontSize: 12)),
+                style: TextStyle(color: AppColors.t38, fontSize: 12)),
             const SizedBox(height: 20),
             for (final (title, body) in _sections) ...[
               Text(title,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: AppColors.text,
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
               const SizedBox(height: 6),
               Text(body,
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: 13.5, height: 1.45)),
+                  style: TextStyle(
+                      color: AppColors.t70, fontSize: 13.5, height: 1.45)),
               const SizedBox(height: 20),
             ],
           ],

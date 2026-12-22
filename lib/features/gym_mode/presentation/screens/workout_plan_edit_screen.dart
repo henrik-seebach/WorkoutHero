@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_plan.dart';
 import '../../domain/exercise.dart';
 import '../../../../core/l10n.dart';
@@ -51,12 +52,12 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         title: Text(t('Übung entfernen?', 'Remove exercise?'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: Text(
           t('"${exercise.label}" aus diesem Plan entfernen?', 'Remove "${exercise.label}" from this plan?'),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: AppColors.t70),
         ),
         actions: [
           TextButton(
@@ -81,11 +82,11 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: AppColors.surface,
         title: Text(t('Plan löschen?', 'Delete plan?'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: AppColors.text)),
         content: Text(t('Das kann nicht rückgängig gemacht werden.', 'This cannot be undone.'),
-            style: TextStyle(color: Colors.white70)),
+            style: TextStyle(color: AppColors.t70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -112,11 +113,11 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
           title: Text(t('Übungen hinzufügen', 'Add exercises'),
-              style: TextStyle(color: Colors.white, fontSize: 16)),
+              style: TextStyle(color: AppColors.text, fontSize: 16)),
           contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           content: SizedBox(
             width: double.maxFinite,
@@ -140,15 +141,15 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                     });
                   },
                   title: Text(exercise.label,
-                      style: const TextStyle(color: Colors.white)),
+                      style: TextStyle(color: AppColors.text)),
                   subtitle: Wrap(
                     spacing: 4,
                     runSpacing: 2,
                     children: exercise.muscleGroups
                         .map((g) => Text(
                               g.label,
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 10),
+                              style: TextStyle(
+                                  color: AppColors.t38, fontSize: 10),
                             ))
                         .toList(),
                   ),
@@ -179,14 +180,14 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
   @override
   Widget build(BuildContext context) {
     if (_plan == null || _nameController == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0D0D12),
+      return Scaffold(
+        backgroundColor: AppColors.bg,
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Plan bearbeiten', 'Edit plan')),
@@ -209,8 +210,8 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
               child: TextField(
                 controller: _nameController,
                 onChanged: (_) => _save(),
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: AppColors.text,
                     fontSize: 18,
                     fontWeight: FontWeight.bold),
                 decoration: InputDecoration(labelText: t('Plan-Name', 'Plan name')),
@@ -222,7 +223,7 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                       child: Text(
                         t('Noch keine Übungen.\nMit dem + oben rechts hinzufügen.', 'No exercises yet.\nAdd some with the + at the top right.'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: AppColors.t54),
                       ),
                     )
                   : ReorderableListView.builder(
@@ -237,16 +238,16 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF17171F),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.white12),
+                            border: Border.all(color: AppColors.t12),
                           ),
                           child: Row(
                             children: [
                               Text(
                                 '${index + 1}',
-                                style: const TextStyle(
-                                    color: Colors.white38,
+                                style: TextStyle(
+                                    color: AppColors.t38,
                                     fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(width: 14),
@@ -257,8 +258,8 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                                   children: [
                                     Text(
                                       exercise.label,
-                                      style: const TextStyle(
-                                          color: Colors.white,
+                                      style: TextStyle(
+                                          color: AppColors.text,
                                           fontWeight: FontWeight.w600),
                                     ),
                                     const SizedBox(height: 6),
@@ -272,15 +273,15 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                                                         horizontal: 7,
                                                         vertical: 2),
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white10,
+                                                  color: AppColors.t10,
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           999),
                                                 ),
                                                 child: Text(
                                                   g.label,
-                                                  style: const TextStyle(
-                                                      color: Colors.white54,
+                                                  style: TextStyle(
+                                                      color: AppColors.t54,
                                                       fontSize: 9.5),
                                                 ),
                                               ))
@@ -290,12 +291,12 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close,
-                                    color: Colors.white38, size: 20),
+                                icon: Icon(Icons.close,
+                                    color: AppColors.t38, size: 20),
                                 onPressed: () => _confirmRemoveExercise(index),
                               ),
-                              const Icon(Icons.drag_handle,
-                                  color: Colors.white24),
+                              Icon(Icons.drag_handle,
+                                  color: AppColors.t24),
                             ],
                           ),
                         );

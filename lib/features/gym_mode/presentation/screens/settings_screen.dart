@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/user_prefs_service.dart';
 import '../../../../core/auth_gate.dart';
@@ -111,13 +112,13 @@ class _SettingsScreenState extends State<SettingsScreen>
       final open = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           title: Text(t('Kamera blockiert', 'Camera blocked'),
-              style: const TextStyle(color: Colors.white)),
+              style: TextStyle(color: AppColors.text)),
           content: Text(
             t('Die Kamera ist für Workout Hero gesperrt. Erlaube sie in den Handy-Einstellungen unter Berechtigungen → Kamera.',
                 'The camera is blocked for Workout Hero. Allow it in your phone settings under Permissions → Camera.'),
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(color: AppColors.t70),
           ),
           actions: [
             TextButton(
@@ -153,9 +154,9 @@ class _SettingsScreenState extends State<SettingsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
+          backgroundColor: AppColors.surface,
           title: Text(t('Konto löschen?', 'Delete account?'),
-              style: TextStyle(color: Colors.white)),
+              style: TextStyle(color: AppColors.text)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -164,15 +165,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                 Text(
                   t('Dein Konto und alle Daten (Pläne, Trainings, XP, Badges, Freunde) werden endgültig gelöscht. '
                   'Das kann nicht rückgängig gemacht werden.', 'Your account and all data (plans, workouts, XP, badges, friends) will be permanently deleted. ' 'This cannot be undone.'),
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: AppColors.t70),
                 ),
                 const SizedBox(height: 16),
                 Text(t('Tippe LÖSCHEN zur Bestätigung:', 'Type DELETE to confirm:'),
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    style: TextStyle(color: AppColors.t54, fontSize: 12)),
                 TextField(
                   controller: ctrl,
                   onChanged: (_) => setD(() {}),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: AppColors.text),
                 ),
               ],
             ),
@@ -219,16 +220,16 @@ class _SettingsScreenState extends State<SettingsScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
-        title: Text(t('Sprache', 'Language'), style: TextStyle(color: Colors.white)),
+        backgroundColor: AppColors.surface,
+        title: Text(t('Sprache', 'Language'), style: TextStyle(color: AppColors.text)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (code, name) in const [('de', 'Deutsch'), ('en', 'English')])
               ListTile(
-                title: Text(name, style: const TextStyle(color: Colors.white)),
+                title: Text(name, style: TextStyle(color: AppColors.text)),
                 trailing: L10n.lang.value == code
-                    ? const Icon(Icons.check, color: Colors.cyanAccent)
+                    ? Icon(Icons.check, color: AppColors.cyan)
                     : null,
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -254,14 +255,14 @@ class _SettingsScreenState extends State<SettingsScreen>
     final result = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
-        title: Text(title, style: const TextStyle(color: Colors.white)),
+        backgroundColor: AppColors.surface,
+        title: Text(title, style: TextStyle(color: AppColors.text)),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(suffixText: suffix, suffixStyle: const TextStyle(color: Colors.white54)),
+          style: TextStyle(color: AppColors.text),
+          decoration: InputDecoration(suffixText: suffix, suffixStyle: TextStyle(color: AppColors.t54)),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('Abbrechen', 'Cancel'))),
@@ -300,16 +301,16 @@ class _SettingsScreenState extends State<SettingsScreen>
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: const Color(0xFF17171F),
-        title: Text(t('Geschlecht', 'Gender'), style: TextStyle(color: Colors.white)),
+        backgroundColor: AppColors.surface,
+        title: Text(t('Geschlecht', 'Gender'), style: TextStyle(color: AppColors.text)),
         children: [
           for (final g in genderOptions)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, g),
               child: Row(
                 children: [
-                  Expanded(child: Text(L10n.value(g), style: const TextStyle(color: Colors.white))),
-                  if (g == current) const Icon(Icons.check, color: Colors.cyanAccent, size: 18),
+                  Expanded(child: Text(L10n.value(g), style: TextStyle(color: AppColors.text))),
+                  if (g == current) Icon(Icons.check, color: AppColors.cyan, size: 18),
                 ],
               ),
             ),
@@ -328,29 +329,29 @@ class _SettingsScreenState extends State<SettingsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF17171F),
-          title: Text(t('Wochenziel', 'Weekly goal'), style: TextStyle(color: Colors.white)),
+          backgroundColor: AppColors.surface,
+          title: Text(t('Wochenziel', 'Weekly goal'), style: TextStyle(color: AppColors.text)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(t('Trainings pro Woche', 'Workouts per week'), style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text(t('Trainings pro Woche', 'Workouts per week'), style: TextStyle(color: AppColors.t54, fontSize: 12)),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
                     onPressed: () => setDialogState(() => selected = (selected - 1).clamp(1, 7)),
-                    icon: const Icon(Icons.remove, color: Colors.white),
+                    icon: Icon(Icons.remove, color: AppColors.text),
                   ),
                   SizedBox(
                     width: 48,
                     child: Text('$selected',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+                        style: TextStyle(color: AppColors.text, fontSize: 28, fontWeight: FontWeight.bold)),
                   ),
                   IconButton(
                     onPressed: () => setDialogState(() => selected = (selected + 1).clamp(1, 7)),
-                    icon: const Icon(Icons.add, color: Colors.white),
+                    icon: Icon(Icons.add, color: AppColors.text),
                   ),
                 ],
               ),
@@ -374,7 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     final user = Supabase.instance.client.auth.currentUser;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('Einstellungen', 'Settings')),
@@ -386,14 +387,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                 padding: const EdgeInsets.all(24),
                 children: [
                   Text(t('KONTO', 'ACCOUNT'),
-                      style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF17171F),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: AppColors.t12),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,14 +408,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                             if (changed == true && mounted) setState(() {});
                           },
                         ),
-                        const Divider(color: Colors.white12, height: 24),
+                        Divider(color: AppColors.t12, height: 24),
                         _EditableInfoRow(
                           label: t('Passwort', 'Password'),
                           value: '••••••••',
                           onEdit: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => const ChangePasswordScreen())),
                         ),
-                        const Divider(color: Colors.white12, height: 24),
+                        Divider(color: AppColors.t12, height: 24),
                         _EditableInfoRow(
                           label: t('Größe', 'Height'),
                           value: _bodyData['heightCm'] != null
@@ -446,60 +447,71 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const Text('APP',
-                      style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                  Text('APP',
+                      style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   // Material statt Container, damit ListTile-Klickeffekte sichtbar sind
                   Material(
-                    color: const Color(0xFF17171F),
+                    color: AppColors.surface,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: Colors.white12),
+                      side: BorderSide(color: AppColors.t12),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.language, color: Colors.white70),
-                          title: Text(t('Sprache', 'Language'), style: TextStyle(color: Colors.white)),
-                          trailing: Text(t('Deutsch', 'English'), style: TextStyle(color: Colors.white38)),
+                          leading: Icon(Icons.language, color: AppColors.t70),
+                          title: Text(t('Sprache', 'Language'), style: TextStyle(color: AppColors.text)),
+                          trailing: Text(t('Deutsch', 'English'), style: TextStyle(color: AppColors.t38)),
                           onTap: _showLanguageDialog,
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         SwitchListTile(
-                          secondary: const Icon(Icons.volume_up_outlined, color: Colors.white70),
-                          title: const Text('Sounds', style: TextStyle(color: Colors.white)),
+                          secondary: Icon(Icons.dark_mode_outlined, color: AppColors.t70),
+                          title: Text(t('Dunkles Design', 'Dark mode'), style: TextStyle(color: AppColors.text)),
+                          value: ThemeController.isDark.value,
+                          activeThumbColor: const Color(0xFF8E2DE2),
+                          onChanged: (v) async {
+                            await ThemeController.setDark(v);
+                            await _goToLogin();
+                          },
+                        ),
+                        Divider(color: AppColors.t12, height: 1),
+                        SwitchListTile(
+                          secondary: Icon(Icons.volume_up_outlined, color: AppColors.t70),
+                          title: Text('Sounds', style: TextStyle(color: AppColors.text)),
                           value: _soundEnabled,
                           activeThumbColor: const Color(0xFF8E2DE2),
                           onChanged: _toggleSound,
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         SwitchListTile(
-                          secondary: const Icon(Icons.videocam_outlined, color: Colors.white70),
-                          title: Text(t('Kamera-Tracking', 'Camera tracking'), style: const TextStyle(color: Colors.white)),
+                          secondary: Icon(Icons.videocam_outlined, color: AppColors.t70),
+                          title: Text(t('Kamera-Tracking', 'Camera tracking'), style: TextStyle(color: AppColors.text)),
                           subtitle: Text(
                               _cameraTracking
                                   ? t('Wiederholungen automatisch zählen', 'Count reps automatically')
                                   : t('Aus – Reps selbst eintragen', 'Off – log reps yourself'),
-                              style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                              style: TextStyle(color: AppColors.t38, fontSize: 12)),
                           value: _cameraTracking,
                           activeThumbColor: const Color(0xFF8E2DE2),
                           onChanged: _toggleCamera,
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         SwitchListTile(
-                          secondary: const Icon(Icons.notifications_none, color: Colors.white70),
-                          title: Text(t('Erinnerungen', 'Reminders'), style: TextStyle(color: Colors.white)),
-                          subtitle: Text(t('Wochenziel & Streak', 'Weekly goal & streak'), style: TextStyle(color: Colors.white38, fontSize: 12)),
+                          secondary: Icon(Icons.notifications_none, color: AppColors.t70),
+                          title: Text(t('Erinnerungen', 'Reminders'), style: TextStyle(color: AppColors.text)),
+                          subtitle: Text(t('Wochenziel & Streak', 'Weekly goal & streak'), style: TextStyle(color: AppColors.t38, fontSize: 12)),
                           value: _reminders,
                           activeThumbColor: const Color(0xFF8E2DE2),
                           onChanged: _toggleReminders,
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         ListTile(
-                          leading: const Icon(Icons.school_outlined, color: Colors.white70),
-                          title: Text(t('App-Einführung', 'App introduction'), style: TextStyle(color: Colors.white)),
-                          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+                          leading: Icon(Icons.school_outlined, color: AppColors.t70),
+                          title: Text(t('App-Einführung', 'App introduction'), style: TextStyle(color: AppColors.text)),
+                          trailing: Icon(Icons.chevron_right, color: AppColors.t38),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => const IntroTourScreen(fromSettings: true))),
                         ),
@@ -507,23 +519,23 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const Text('SUPPORT',
-                      style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                  Text('SUPPORT',
+                      style: TextStyle(color: AppColors.t38, fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
                   // Material statt Container, damit ListTile-Klickeffekte sichtbar sind
                   Material(
-                    color: const Color(0xFF17171F),
+                    color: AppColors.surface,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: Colors.white12),
+                      side: BorderSide(color: AppColors.t12),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.chat_bubble_outline, color: Colors.white70),
-                          title: Text(t('Feedback senden', 'Send feedback'), style: TextStyle(color: Colors.white)),
-                          subtitle: Text(t('Ideen, Lob oder Kritik', 'Ideas, praise or criticism'), style: TextStyle(color: Colors.white38, fontSize: 12)),
+                          leading: Icon(Icons.chat_bubble_outline, color: AppColors.t70),
+                          title: Text(t('Feedback senden', 'Send feedback'), style: TextStyle(color: AppColors.text)),
+                          subtitle: Text(t('Ideen, Lob oder Kritik', 'Ideas, praise or criticism'), style: TextStyle(color: AppColors.t38, fontSize: 12)),
                           onTap: () => SupportService.showMessageDialog(
                             context,
                             type: 'feedback',
@@ -531,11 +543,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                             hint: t('Was können wir besser machen?', 'What can we do better?'),
                           ),
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         ListTile(
-                          leading: const Icon(Icons.bug_report_outlined, color: Colors.white70),
-                          title: Text(t('Problem melden', 'Report a problem'), style: TextStyle(color: Colors.white)),
-                          subtitle: Text(t('Etwas funktioniert nicht?', 'Something not working?'), style: TextStyle(color: Colors.white38, fontSize: 12)),
+                          leading: Icon(Icons.bug_report_outlined, color: AppColors.t70),
+                          title: Text(t('Problem melden', 'Report a problem'), style: TextStyle(color: AppColors.text)),
+                          subtitle: Text(t('Etwas funktioniert nicht?', 'Something not working?'), style: TextStyle(color: AppColors.t38, fontSize: 12)),
                           onTap: () => SupportService.showMessageDialog(
                             context,
                             type: 'bug',
@@ -544,27 +556,27 @@ class _SettingsScreenState extends State<SettingsScreen>
                             hint: t('z.B. Squats werden nicht gezählt, wenn …', 'e.g. squats aren\'t counted when …'),
                           ),
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         ListTile(
-                          leading: const Icon(Icons.mail_outline, color: Colors.white70),
-                          title: Text(t('Kontakt', 'Contact'), style: TextStyle(color: Colors.white)),
-                          subtitle: const Text(SupportService.supportEmail, style: TextStyle(color: Colors.white38, fontSize: 12)),
-                          trailing: const Icon(Icons.copy, color: Colors.white38, size: 18),
+                          leading: Icon(Icons.mail_outline, color: AppColors.t70),
+                          title: Text(t('Kontakt', 'Contact'), style: TextStyle(color: AppColors.text)),
+                          subtitle: Text(SupportService.supportEmail, style: TextStyle(color: AppColors.t38, fontSize: 12)),
+                          trailing: Icon(Icons.copy, color: AppColors.t38, size: 18),
                           onTap: () => SupportService.copyEmail(context),
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         ListTile(
-                          leading: const Icon(Icons.privacy_tip_outlined, color: Colors.white70),
-                          title: Text(t('Datenschutz', 'Privacy'), style: TextStyle(color: Colors.white)),
-                          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+                          leading: Icon(Icons.privacy_tip_outlined, color: AppColors.t70),
+                          title: Text(t('Datenschutz', 'Privacy'), style: TextStyle(color: AppColors.text)),
+                          trailing: Icon(Icons.chevron_right, color: AppColors.t38),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => const PrivacyPolicyScreen())),
                         ),
-                        const Divider(color: Colors.white12, height: 1),
+                        Divider(color: AppColors.t12, height: 1),
                         ListTile(
-                          leading: const Icon(Icons.info_outline, color: Colors.white70),
-                          title: Text(t('Impressum', 'Legal notice'), style: const TextStyle(color: Colors.white)),
-                          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+                          leading: Icon(Icons.info_outline, color: AppColors.t70),
+                          title: Text(t('Impressum', 'Legal notice'), style: TextStyle(color: AppColors.text)),
+                          trailing: Icon(Icons.chevron_right, color: AppColors.t38),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => const ImpressumScreen())),
                         ),
@@ -572,9 +584,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Center(
+                  Center(
                     child: Text('Workout Hero · Version ${SupportService.appVersion}',
-                        style: TextStyle(color: Colors.white24, fontSize: 11)),
+                        style: TextStyle(color: AppColors.t24, fontSize: 11)),
                   ),
                   const SizedBox(height: 40),
                   SizedBox(
@@ -604,10 +616,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.delete_forever_outlined,
-                              color: Colors.white38, size: 18),
+                          : Icon(Icons.delete_forever_outlined,
+                              color: AppColors.t38, size: 18),
                       label: Text(t('Konto löschen', 'Delete account'),
-                          style: TextStyle(color: Colors.white38)),
+                          style: TextStyle(color: AppColors.t38)),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -628,21 +640,21 @@ class _EditableInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+        Text(label, style: TextStyle(color: AppColors.t38, fontSize: 12)),
         const SizedBox(width: 12),
         Expanded(
           child: Text(value,
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+              style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600, fontSize: 13)),
         ),
         const SizedBox(width: 8),
         InkWell(
           onTap: onEdit,
           borderRadius: BorderRadius.circular(20),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.all(4),
-            child: Icon(Icons.edit_outlined, color: Colors.white38, size: 16),
+            child: Icon(Icons.edit_outlined, color: AppColors.t38, size: 16),
           ),
         ),
       ],

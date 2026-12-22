@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class WorkoutStatsBar extends StatelessWidget {
   final Duration elapsed;
@@ -26,19 +27,19 @@ class WorkoutStatsBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF17171F).withValues(alpha: 0.85),
+            color: AppColors.surface.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.white12, width: 1),
+            border: Border.all(color: AppColors.t12, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.timer_outlined, size: 16, color: Colors.white54),
+              Icon(Icons.timer_outlined, size: 16, color: AppColors.t54),
               const SizedBox(width: 8),
               Text(
                 _format(elapsed),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.text,
                   fontWeight: FontWeight.w600,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),

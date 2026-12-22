@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/theme/app_colors.dart';
 import 'features/gym_mode/presentation/screens/quests_screen.dart';
 import 'features/gym_mode/presentation/screens/workout_plans_screen.dart';
 import 'features/gym_mode/presentation/screens/main_dashboard_screen.dart';
@@ -42,7 +43,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       body: PageView(
         controller: _pageController,
         onPageChanged: (index) => setState(() => _currentIndex = index),
@@ -52,9 +53,9 @@ class _AppShellState extends State<AppShell> {
   currentIndex: _currentIndex,
   onTap: _onNavTap,
   type: BottomNavigationBarType.fixed,
-  backgroundColor: const Color(0xFF17171F),
+  backgroundColor: AppColors.surface,
   selectedItemColor: const Color(0xFF8E2DE2),
-  unselectedItemColor: Colors.white38,
+  unselectedItemColor: AppColors.t38,
   selectedFontSize: 12,
   unselectedFontSize: 12,
   items: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -127,9 +128,9 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
     }
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: AppColors.t12),
       ),
       child: TextField(
         controller: c,
@@ -138,14 +139,14 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
         textAlign: big ? TextAlign.center : TextAlign.start,
         maxLength: big ? 10 : null,
         style: TextStyle(
-            color: Colors.white,
+            color: AppColors.text,
             fontSize: big ? 26 : 16,
             letterSpacing: big ? 8 : 0),
         decoration: InputDecoration(
           counterText: '',
-          prefixIcon: big ? null : Icon(icon, color: Colors.white38, size: 20),
+          prefixIcon: big ? null : Icon(icon, color: AppColors.t38, size: 20),
           hintText: hint,
-          hintStyle: TextStyle(color: Colors.white38, letterSpacing: big ? 8 : 0),
+          hintStyle: TextStyle(color: AppColors.t38, letterSpacing: big ? 8 : 0),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         ),
@@ -157,7 +158,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
   Widget build(BuildContext context) {
     final newEmail = _emailCtrl.text.trim();
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(t('E-Mail ändern', 'Change email')),
@@ -174,7 +175,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                         'We sent a code to $newEmail. Enter it here to complete the change.')
                     : t('Aktuell: $_currentEmail\nDu bekommst einen Bestätigungscode an die neue Adresse.',
                         'Current: $_currentEmail\nYou\'ll receive a confirmation code at the new address.'),
-                style: const TextStyle(color: Colors.white54, fontSize: 14, height: 1.4),
+                style: TextStyle(color: AppColors.t54, fontSize: 14, height: 1.4),
               ),
               const SizedBox(height: 24),
               if (!_codeSent) ...[
@@ -195,7 +196,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
               ],
               if (_info != null) ...[
                 const SizedBox(height: 14),
-                Text(_info!, style: const TextStyle(color: Colors.greenAccent, fontSize: 13)),
+                Text(_info!, style: TextStyle(color: AppColors.green, fontSize: 13)),
               ],
               const SizedBox(height: 28),
               SizedBox(
@@ -238,7 +239,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                           }
                         },
                   child: Text(t('Code erneut senden', 'Resend code'),
-                      style: const TextStyle(color: Colors.white54)),
+                      style: TextStyle(color: AppColors.t54)),
                 ),
             ],
           ),

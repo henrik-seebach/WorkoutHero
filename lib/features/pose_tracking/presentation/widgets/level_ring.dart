@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Animierter Avatar-Rahmen. Alle 5 Level ein neuer, aufwendigerer Stil:
 ///  1–4  Basis      – rotierender Lila/Cyan-Verlauf, ohne Leuchten
@@ -58,7 +59,7 @@ class _RingPainter extends CustomPainter {
   _RingPainter({required this.tier, required this.t});
 
   static const _purple = Color(0xFF8E2DE2);
-  static const _cyan = Colors.cyanAccent;
+  static Color get _cyan => AppColors.cyan;
 
   double get _rot => t * 2 * pi;
   double _pulse(double speed) => 0.5 + 0.5 * sin(t * 2 * pi * speed);
@@ -70,15 +71,15 @@ class _RingPainter extends CustomPainter {
 
     switch (tier) {
       case 0:
-        _gradientRing(canvas, c, r, 3, const [_purple, _cyan, _purple]);
+        _gradientRing(canvas, c, r, 3, [_purple, _cyan, _purple]);
       case 1:
         _halo(canvas, c, r, _purple, 10 + 8 * _pulse(2));
-        _gradientRing(canvas, c, r, 5, const [_purple, _cyan, Color(0xFFB57BFF), _purple], glow: 8);
+        _gradientRing(canvas, c, r, 5, [_purple, _cyan, Color(0xFFB57BFF), _purple], glow: 8);
       case 2:
         _gradientRing(canvas, c, r + 7, 1.5,
             [_cyan.withValues(alpha: 0.2), _cyan, _cyan.withValues(alpha: 0.2)],
             reverse: true);
-        _gradientRing(canvas, c, r, 4, const [_cyan, _purple, _cyan], glow: 8);
+        _gradientRing(canvas, c, r, 4, [_cyan, _purple, _cyan], glow: 8);
         _orbitDots(canvas, c, r + 7, 3, _cyan);
       case 3:
         _flames(canvas, c, r);
@@ -154,7 +155,7 @@ class _RingPainter extends CustomPainter {
           Paint()
             ..color = color.withValues(alpha: 0.5)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-      canvas.drawCircle(p, 3, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 3, Paint()..color = AppColors.text);
     }
   }
 

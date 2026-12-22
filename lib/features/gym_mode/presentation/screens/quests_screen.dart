@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_history.dart';
 import '../../domain/xp_service.dart';
 import '../../domain/level_up_notifier.dart';
@@ -102,7 +103,7 @@ if (result.leveledUp) LevelUpNotifier.trigger(result.newLevel);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D12),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: const Text('Quests'),
@@ -116,7 +117,7 @@ if (result.leveledUp) LevelUpNotifier.trigger(result.newLevel);
                   Text(
                     t('DIESE WOCHE', 'THIS WEEK'),
                     style: TextStyle(
-                        color: Colors.white38,
+                        color: AppColors.t38,
                         fontSize: 11,
                         letterSpacing: 1,
                         fontWeight: FontWeight.bold),
@@ -134,7 +135,7 @@ if (result.leveledUp) LevelUpNotifier.trigger(result.newLevel);
                   Text(
                     t('DIESEN MONAT', 'THIS MONTH'),
                     style: TextStyle(
-                        color: Colors.white38,
+                        color: AppColors.t38,
                         fontSize: 11,
                         letterSpacing: 1,
                         fontWeight: FontWeight.bold),
@@ -179,7 +180,7 @@ class _QuestCardState extends State<_QuestCard> {
 
     if (done && !_expanded) {
       return Material(
-        color: const Color(0xFF17171F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -197,12 +198,12 @@ class _QuestCardState extends State<_QuestCard> {
                 Expanded(
                   child: Text(t('Quest abgeschlossen', 'Quest completed'),
                       style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.text,
                           fontWeight: FontWeight.bold,
                           fontSize: 13)),
                 ),
-                const Icon(Icons.keyboard_arrow_down,
-                    color: Colors.white38, size: 20),
+                Icon(Icons.keyboard_arrow_down,
+                    color: AppColors.t38, size: 20),
               ],
             ),
           ),
@@ -211,7 +212,7 @@ class _QuestCardState extends State<_QuestCard> {
     }
 
     return Material(
-      color: const Color(0xFF17171F),
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -223,7 +224,7 @@ class _QuestCardState extends State<_QuestCard> {
             border: Border.all(
               color: done
                   ? Colors.green.withValues(alpha: 0.5)
-                  : Colors.white12,
+                  : AppColors.t12,
             ),
           ),
           child: Column(
@@ -233,23 +234,23 @@ class _QuestCardState extends State<_QuestCard> {
                 children: [
                   Icon(
                     done ? Icons.emoji_events : Icons.emoji_events_outlined,
-                    color: done ? Colors.amber : Colors.white38,
+                    color: done ? Colors.amber : AppColors.t38,
                     size: 22,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       widget.quest.title,
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: AppColors.text,
                           fontWeight: FontWeight.bold,
                           fontSize: 14),
                     ),
                   ),
                   Text(
                     widget.quest.reward,
-                    style: const TextStyle(
-                        color: Colors.cyanAccent,
+                    style: TextStyle(
+                        color: AppColors.cyan,
                         fontWeight: FontWeight.w600,
                         fontSize: 12),
                   ),
@@ -265,7 +266,7 @@ class _QuestCardState extends State<_QuestCard> {
                   child: LinearProgressIndicator(
                     value: value,
                     minHeight: 8,
-                    backgroundColor: Colors.white10,
+                    backgroundColor: AppColors.t10,
                     valueColor: AlwaysStoppedAnimation(
                       done ? Colors.green : const Color(0xFF8E2DE2),
                     ),
@@ -275,7 +276,7 @@ class _QuestCardState extends State<_QuestCard> {
               const SizedBox(height: 6),
               Text(
                 '$clamped / ${widget.quest.target}',
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: AppColors.t54, fontSize: 11),
               ),
             ],
           ),
