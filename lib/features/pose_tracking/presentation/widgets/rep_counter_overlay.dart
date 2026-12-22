@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/l10n.dart';
 
 class RepCounterOverlay extends StatelessWidget {
@@ -16,13 +17,13 @@ class RepCounterOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUp = stage == 'up';
-    final accent = isUp ? Colors.cyanAccent : const Color(0xFF8E2DE2);
+    final accent = isUp ? AppColors.cyan : const Color(0xFF8E2DE2);
 
     return Container(
       width: 140,
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F).withValues(alpha: 0.85),
+        color: AppColors.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: accent.withValues(alpha: 0.4), width: 1.5),
         boxShadow: [
@@ -38,10 +39,10 @@ class RepCounterOverlay extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               letterSpacing: 1.5,
-              color: Colors.white38,
+              color: AppColors.t38,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -53,10 +54,10 @@ class RepCounterOverlay extends StatelessWidget {
             child: Text(
               '$reps',
               key: ValueKey(reps),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 36,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppColors.text,
               ),
             ),
           ),
@@ -66,7 +67,7 @@ class RepCounterOverlay extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               letterSpacing: 2,
-              color: Colors.white54,
+              color: AppColors.t54,
               fontWeight: FontWeight.w600,
             ),
           ),

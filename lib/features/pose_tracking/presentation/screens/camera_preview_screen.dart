@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:camera/camera.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
@@ -14,7 +15,6 @@ import '../../../gym_mode/domain/exercise_tracking_config.dart';
 import '../../../gym_mode/domain/workout_session.dart';
 import '../../../gym_mode/presentation/screens/workout_summary_screen.dart';
 import '../../../gym_mode/presentation/screens/plan_summary_screen.dart';
-import '../../../gym_mode/presentation/screens/plan_progress_screen.dart';
 import '../../../../core/user_prefs_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../gym_mode/domain/exercise.dart';
@@ -142,7 +142,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     final result = await showModalBottomSheet<({int left, int right})>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF17171F),
+      backgroundColor: _C.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _RepEntrySheet(
@@ -179,12 +179,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: _C.surface,
         title: Row(
           children: [
-            Icon(Icons.videocam_outlined, color: Colors.cyanAccent),
+            Icon(Icons.videocam_outlined, color: _C.cyan),
             SizedBox(width: 10),
-            Text(t('Kurz vorab', 'Quick note'), style: TextStyle(color: Colors.white)),
+            Text(t('Kurz vorab', 'Quick note'), style: TextStyle(color: _C.text)),
           ],
         ),
         content: Text(
@@ -192,7 +192,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
           '• Stell das Handy stabil auf, sodass dein ganzer Körper im Bild ist.\n\n'
           '• Über das ? oben rechts siehst du, ob von vorne oder von der Seite gefilmt wird.\n\n'
           '• Falsch gezählt? Du kannst die Reps danach korrigieren.', '• The camera recognizes your movements only on your phone – nothing is recorded or uploaded.\n\n' '• Place your phone steadily so your whole body is in the frame.\n\n' '• The ? at the top right shows whether to film from the front or the side.\n\n' '• Miscounted? You can correct the reps afterwards.'),
-          style: TextStyle(color: Colors.white70, height: 1.35),
+          style: TextStyle(color: _C.t70, height: 1.35),
         ),
         actions: [
           TextButton(
@@ -350,37 +350,21 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     _restTimer?.cancel();
 
     if (widget.session != null) {
-  Builder(builder: (context) {
-    final isLastInPlan = widget.session!.results.keys.length ==
-        widget.session!.exercises.length;
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: () {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => isLastInPlan
-                  ? PlanSummaryScreen.live(session: widget.session!)
-                  : PlanProgressScreen(session: widget.session!),
-            ),
-          );
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF8E2DE2),
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+      // Abgeschlossene Sätze dieser Übung behalten, dann zur Plan-Übersicht
+      final session = widget.session!;
+      if (_completedSets.isNotEmpty) {
+        session.results[widget.config.exercise] = List.of(_completedSets);
+      }
+      if (session.results.isEmpty) {
+        Navigator.of(context).pop();
+        return;
+      }
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => PlanSummaryScreen.live(session: session),
         ),
-        child: Text(
-          isLastInPlan ? t('Training beenden', 'End workout') : t('Weiter zum Trainingsplan', 'Continue to workout plan'),
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-      ),
-    );
-  });
-}else {
+      );
+    } else {
       final totalElapsed = _workoutStartTime != null
           ? DateTime.now().difference(_workoutStartTime!)
           : Duration.zero;
@@ -401,12 +385,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF17171F),
+        backgroundColor: _C.surface,
         title: Text(t('Training beenden?', 'End workout?'),
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: _C.text)),
         content: Text(
-          t('Willst du wirklich das Training beenden? Der Fortschritt der aktuellen Übung geht verloren.', 'Do you really want to end the workout? Progress of the current exercise will be lost.'),
-          style: TextStyle(color: Colors.white70),
+          t('Willst du das Training beenden? Bereits abgeschlossene Sätze werden gespeichert und du kommst zur Übersicht.', 'Do you want to end the workout? Completed sets are saved and you will see the summary.'),
+          style: TextStyle(color: _C.t70),
         ),
         actions: [
           TextButton(
@@ -599,6 +583,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _C.light = !ThemeController.isDark.value;
     Widget scaffold;
 
     if (!_initialized || (!_manual && _controller == null)) {
@@ -675,11 +660,11 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     const SizedBox(height: 6),
                     Text(
                       t('Ziel: ${formatAmount(widget.config.exercise, widget.config.targetReps)}', 'Target: ${formatAmount(widget.config.exercise, widget.config.targetReps)}'),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: _C.text,
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
-                        shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                        shadows: [Shadow(color: _C.shadow, blurRadius: 6)],
                       ),
                     ),
                   ],
@@ -702,7 +687,9 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                   top: 120,
                   left: 20,
                   right: 20,
-                  child: _ManualCounter(
+                  child: Column(
+                   children: [
+                  _ManualCounter(
                     left: _manualLeft,
                     right: _manualRight,
                     isDual: _isDual,
@@ -712,6 +699,16 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                         : t('Für diese Übung gibt es noch kein automatisches Zählen. Trag deine Wiederholungen nach dem Satz ein.',
                             'No automatic counting for this exercise yet. Enter your reps after the set.'),
                     onEnter: _enterManualReps,
+                  ),
+                  const SizedBox(height: 16),
+                  _SetOverview(
+                    total: widget.config.sets,
+                    current: _currentSetIndex,
+                    done: _completedSets,
+                    isDual: _isDual,
+                    target: widget.config.targetReps,
+                  ),
+                   ],
                   ),
                 )
               else if (_isDual) ...[
@@ -754,7 +751,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
 
             if (_phase == _WorkoutPhase.countdown)
               Container(
-                color: Colors.black54,
+                color: _C.scrim54,
                 child: Center(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
@@ -763,10 +760,10 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     child: Text(
                       '$_countdownValue',
                       key: ValueKey(_countdownValue),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 120,
                         fontWeight: FontWeight.w900,
-                        color: Colors.cyanAccent,
+                        color: _C.cyan,
                       ),
                     ),
                   ),
@@ -775,7 +772,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
 
             if (_phase == _WorkoutPhase.resting)
               Container(
-                color: const Color(0xFF0D0D12),
+                color: _C.bg,
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -783,7 +780,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                       Text(
                         t('PAUSE', 'REST'),
                         style: TextStyle(
-                          color: Colors.white54,
+                          color: _C.t54,
                           letterSpacing: 4,
                           fontWeight: FontWeight.bold,
                         ),
@@ -791,18 +788,18 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                       const SizedBox(height: 12),
                       Text(
                         _formatDuration(Duration(seconds: _restSecondsLeft)),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 64,
                           fontWeight: FontWeight.w900,
-                          color: Colors.cyanAccent,
+                          color: _C.cyan,
                         ),
                       ),
                       const SizedBox(height: 32),
                       OutlinedButton(
                         onPressed: _skipRest,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: _C.text,
+                          side: BorderSide(color: _C.t24),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 24, vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -820,23 +817,23 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
               GestureDetector(
                 onTap: _togglePause,
                 child: Container(
-                  color: Colors.black.withValues(alpha: 0.75),
+                  color: _C.scrim75,
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.pause_circle_outline,
-                            color: Colors.cyanAccent, size: 72),
+                            color: _C.cyan, size: 72),
                         SizedBox(height: 12),
                         Text(t('PAUSIERT', 'PAUSED'),
                             style: TextStyle(
-                                color: Colors.white,
+                                color: _C.text,
                                 fontSize: 28,
                                 letterSpacing: 4,
                                 fontWeight: FontWeight.w900)),
                         SizedBox(height: 8),
                         Text(t('Tippen zum Fortsetzen', 'Tap to resume'),
-                            style: TextStyle(color: Colors.white60)),
+                            style: TextStyle(color: _C.t60)),
                       ],
                     ),
                   ),
@@ -872,12 +869,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                             child: ElevatedButton(
                               onPressed: _togglePause,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF17171F),
-                                foregroundColor: Colors.white,
+                                backgroundColor: _C.surface,
+                                foregroundColor: _C.text,
                                 padding: EdgeInsets.zero,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
-                                  side: const BorderSide(color: Colors.white24),
+                                  side: BorderSide(color: _C.t24),
                                 ),
                                 elevation: 6,
                               ),
@@ -930,14 +927,14 @@ class _SetBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF17171F).withValues(alpha: 0.85),
+        color: _C.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: _C.t12),
       ),
       child: Text(
         t('SATZ $current / $total', 'SET $current / $total'),
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: _C.text,
           fontWeight: FontWeight.bold,
           fontSize: 12,
           letterSpacing: 1,
@@ -969,15 +966,15 @@ class _MotivationBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.local_fire_department, color: Colors.white, size: 32),
+          Icon(Icons.local_fire_department, color: _C.text, size: 32),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               isTimed
                   ? t('ZIEL GESCHAFFT!\nHalte so lange du noch kannst!', 'TARGET REACHED!\nHold as long as you can!')
                   : t('ÜBUNG GESCHAFFT!\nZieh jetzt bis zum Muskelversagen durch!', 'EXERCISE DONE!\nNow push on to muscle failure!'),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _C.text,
                 fontWeight: FontWeight.w900,
                 fontSize: 19,
                 height: 1.2,
@@ -1033,14 +1030,14 @@ class _CircleIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.black45,
+      color: _C.scrim45,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icon, color: Colors.white),
+          child: Icon(icon, color: _C.text),
         ),
       ),
     );
@@ -1056,14 +1053,14 @@ class _HoldTimer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = elapsed >= target;
-    final accent = done ? Colors.greenAccent : Colors.cyanAccent;
+    final accent = done ? _C.green : _C.cyan;
     final progress = target <= 0 ? 1.0 : (elapsed / target).clamp(0.0, 1.0);
     return Container(
       width: 170,
       height: 170,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF17171F).withValues(alpha: 0.85),
+        color: _C.surface.withValues(alpha: 0.85),
         boxShadow: [
           BoxShadow(color: accent.withValues(alpha: 0.25), blurRadius: 16),
         ],
@@ -1078,7 +1075,7 @@ class _HoldTimer extends StatelessWidget {
               value: progress,
               strokeWidth: 8,
               color: accent,
-              backgroundColor: Colors.white12,
+              backgroundColor: _C.t12,
             ),
           ),
           Column(
@@ -1086,10 +1083,10 @@ class _HoldTimer extends StatelessWidget {
             children: [
               Text(
                 formatSeconds(elapsed).replaceAll(' min', '').replaceAll(' s', ''),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: _C.text),
               ),
               Text(
                 done ? t('ZIEL ERREICHT', 'TARGET REACHED') : t('HALTEN', 'HOLD'),
@@ -1115,12 +1112,91 @@ class _ManualBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1A1030), Color(0xFF0D0D12)],
+          colors: [_C.bgTop, _C.bg],
         ),
+      ),
+    );
+  }
+}
+
+/// Ohne Kamera: Übersicht über die Sätze dieser Übung.
+class _SetOverview extends StatelessWidget {
+  final int total;
+  final int current;
+  final List<SetResult> done;
+  final bool isDual;
+  final int target;
+
+  const _SetOverview({
+    required this.total,
+    required this.current,
+    required this.done,
+    required this.isDual,
+    required this.target,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      decoration: BoxDecoration(
+        color: _C.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _C.t12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('SÄTZE', 'SETS'),
+              style: TextStyle(
+                  color: _C.t54,
+                  fontSize: 11,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          for (var i = 0; i < total; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    i < done.length
+                        ? Icons.check_circle
+                        : i == current
+                            ? Icons.play_circle_outline
+                            : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: i < done.length
+                        ? _C.green
+                        : i == current
+                            ? _C.cyan
+                            : _C.t24,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(t('Satz ${i + 1}', 'Set ${i + 1}'),
+                      style: TextStyle(
+                          color: i <= current ? _C.text : _C.t38,
+                          fontWeight: i == current ? FontWeight.bold : FontWeight.normal)),
+                  const Spacer(),
+                  Text(
+                    i < done.length
+                        ? (isDual
+                            ? 'L ${done[i].leftReps} · R ${done[i].rightReps}'
+                            : t('${done[i].leftReps} Wdh.', '${done[i].leftReps} reps'))
+                        : i == current
+                            ? t('läuft', 'now')
+                            : t('Ziel $target', 'Target $target'),
+                    style: TextStyle(
+                        color: i < done.length ? _C.text : _C.t38, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -1146,11 +1222,11 @@ class _ManualCounter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(v > 0 ? '$v' : '–',
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 56, fontWeight: FontWeight.bold)),
+              style: TextStyle(
+                  color: _C.text, fontSize: 56, fontWeight: FontWeight.bold)),
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white54,
+              style: TextStyle(
+                  color: _C.t54,
                   fontSize: 11,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w600)),
@@ -1166,9 +1242,9 @@ class _ManualCounter extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
           decoration: BoxDecoration(
-            color: const Color(0xFF17171F).withValues(alpha: 0.9),
+            color: _C.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: _C.t12),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1211,7 +1287,7 @@ class _ManualCounter extends StatelessWidget {
         Text(
           hint,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+          style: TextStyle(color: _C.t54, fontSize: 12.5),
         ),
       ],
     );
@@ -1256,8 +1332,8 @@ class _RepEntrySheetState extends State<_RepEntrySheet> {
   Widget _row(String label, TextEditingController c) => Column(
         children: [
           Text(label,
-              style: const TextStyle(
-                  color: Colors.white54,
+              style: TextStyle(
+                  color: _C.t54,
                   fontSize: 12,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w600)),
@@ -1273,8 +1349,8 @@ class _RepEntrySheetState extends State<_RepEntrySheet> {
                   controller: c,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 44, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      color: _C.text, fontSize: 44, fontWeight: FontWeight.bold),
                   decoration: const InputDecoration(border: InputBorder.none),
                 ),
               ),
@@ -1300,8 +1376,8 @@ class _RepEntrySheetState extends State<_RepEntrySheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(t('Wiederholungen eintragen', 'Enter reps'),
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: _C.text, fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 20),
             if (widget.isDual) ...[
               _row(t('LINKS', 'LEFT'), _leftCtrl),
@@ -1357,9 +1433,33 @@ class _RoundButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, color: Colors.white, size: size * 0.45),
+          child: Icon(icon, color: _C.text, size: size * 0.45),
         ),
       ),
     );
   }
+}
+
+
+/// Farben des Trainings-Bildschirms, passend zum gewählten Design.
+class _C {
+  static bool light = false;
+
+  static Color get bg => light ? AppColors.bg : const Color(0xFF0D0D12);
+  static Color get bgTop => light ? const Color(0xFFE9E4F5) : const Color(0xFF1A1030);
+  static Color get surface => light ? AppColors.surface : const Color(0xFF17171F);
+  static Color get text => light ? AppColors.text : Colors.white;
+  static Color get t70 => light ? AppColors.t70 : Colors.white70;
+  static Color get t60 => light ? AppColors.t60 : Colors.white60;
+  static Color get t54 => light ? AppColors.t54 : Colors.white54;
+  static Color get t38 => light ? AppColors.t38 : Colors.white38;
+  static Color get t24 => light ? AppColors.t24 : Colors.white24;
+  static Color get t12 => light ? AppColors.t12 : Colors.white12;
+  static Color get t10 => light ? AppColors.t10 : Colors.white10;
+  static Color get cyan => light ? AppColors.cyan : Colors.cyanAccent;
+  static Color get green => light ? AppColors.green : Colors.greenAccent;
+  static Color get scrim45 => light ? Colors.white.withValues(alpha: 0.7) : Colors.black45;
+  static Color get scrim54 => light ? Colors.white.withValues(alpha: 0.75) : Colors.black54;
+  static Color get scrim75 => light ? Colors.white.withValues(alpha: 0.85) : Colors.black.withValues(alpha: 0.75);
+  static Color get shadow => light ? Colors.transparent : Colors.black;
 }
