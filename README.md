@@ -15,7 +15,7 @@ Workout Hero ist ein Trainingsbegleiter mit Gamification: Trainingspläne erstel
 
 **Training**
 - 📷 **Automatische Rep-Zählung per Pose-Tracking** für fast alle Übungen (Curls, Liegestütze, Squats, Klimmzüge, Dips, Bankdrücken …), beide Arme bzw. Seiten einzeln
-- ✋ **Ohne Kamera nutzbar** – Reps per Zähler selbst erfassen
+- ✋ **Ohne Kamera nutzbar** – Wiederholungen nach dem Satz eintragen (bei Zwei-Seiten-Übungen links/rechts getrennt), mit Satz-Übersicht
 - ⏱️ **Zeitübungen** (Plank) mit Timer und Zielzeit
 - 📋 **Trainingspläne** erstellen, sortieren, favorisieren – geführter Ablauf mit Countdown, Pause-Funktion und Satzpausen
 - ✏️ Reps nach dem Satz korrigieren, **Highscores** pro Übung und Gewicht, **Gewichtsempfehlung**
@@ -24,12 +24,14 @@ Workout Hero ist ein Trainingsbegleiter mit Gamification: Trainingspläne erstel
 - ⭐ **XP, Level, animierte Avatar-Rahmen** alle 5 Level
 - 🏆 **Wochen- und Monatsquests**, über 15 **Badges** mit Stufen (Bronze → Platin)
 - 📈 Wochenziel mit Streak, Aktivitätsdiagramm, Muskelgruppen-Verteilung, Kalorienschätzung
-- 👥 **Freunde** suchen, Anfragen senden, Level und Badges vergleichen
+- 👥 **Freunde** suchen, Anfragen senden, Level und Badges vergleichen, **Profilbilder** (nur für Freunde sichtbar)
+- 🛡️ **Melden & Blockieren** von Nutzern, Nutzungsbedingungen, Moderations-Leitfaden
 - 🔔 Erinnerungen an Wochenziel und Streak, **Homescreen-Widget**
 
 **Konto & Datenschutz**
 - 🔐 Registrierung mit E-Mail-Bestätigung per Code, Passwort vergessen, E-Mail/Passwort ändern, Konto löschen
-- 🌍 Deutsch & Englisch, Datenschutzerklärung und Impressum in der App
+- 🌍 Deutsch & Englisch, **Hell- und Dunkelmodus** (folgt dem Handy, umschaltbar ohne Neustart)
+- 📄 Datenschutzerklärung, Nutzungsbedingungen und Impressum in der App
 
 <p align="center">
   <img src="docs/screenshots/plan-summary.jpg" width="200" alt="Trainingsplan abgeschlossen">
@@ -44,7 +46,7 @@ Workout Hero ist ein Trainingsbegleiter mit Gamification: Trainingspläne erstel
 |---|---|
 | App | Flutter / Dart, Android |
 | Pose-Tracking | Google ML Kit Pose Detection (on-device), Live-Kamerastream |
-| Backend | Supabase (Auth, Postgres mit Row Level Security, RPC-Funktionen, Edge Function) |
+| Backend | Supabase (Auth, Postgres mit Row Level Security, RPC-Funktionen, Edge Function, privater Storage für Profilbilder) |
 | Benachrichtigungen | `flutter_local_notifications` (lokal geplant) |
 | Widget | `home_widget` + natives Android-Widget (Kotlin) |
 | Mails | Supabase Auth über Gmail-SMTP, Support-Nachrichten per Edge Function |
@@ -59,14 +61,14 @@ Workout Hero ist ein Trainingsbegleiter mit Gamification: Trainingspläne erstel
 
 ```
 lib/
-├── core/                  # Supabase, Auth, Lokalisierung, Benachrichtigungen, Widget, Support
+├── core/                  # Supabase, Auth, Lokalisierung, Theme (hell/dunkel), Profilbilder, Benachrichtigungen, Widget, Support
 └── features/
     ├── auth/              # Login, Registrierung, Code-Bestätigung, Passwort/E-Mail ändern
     ├── onboarding/        # Körperdaten, Gesundheitshinweis, Einführung
     ├── gym_mode/          # Übungen, Pläne, Sessions, XP, Quests, Badges, Highscores
     ├── pose_tracking/     # Kamera, Pose-Mathe, Rep-Overlay
-    ├── social/            # Freunde
-    └── legal/             # Datenschutz, Impressum
+    ├── social/            # Freunde, Melden & Blockieren
+    └── legal/             # Datenschutz, Nutzungsbedingungen, Impressum
 ```
 
 ## Lokal starten
@@ -81,4 +83,4 @@ Pose-Tracking braucht ein echtes Android-Gerät mit Kamera.
 ---
 
 © 2026 Henrik Seebach · Alle Rechte vorbehalten – der Code ist nur zur Ansicht veröffentlicht, siehe [LICENSE](LICENSE).
-[Datenschutz](https://henrik-seebach.github.io/WorkoutHero/) · [Privacy](https://henrik-seebach.github.io/WorkoutHero/en.html) · [Impressum](https://henrik-seebach.github.io/WorkoutHero/impressum.html)
+[Datenschutz](https://henrik-seebach.github.io/WorkoutHero/) · [Privacy](https://henrik-seebach.github.io/WorkoutHero/en.html) · [Nutzungsbedingungen](https://henrik-seebach.github.io/WorkoutHero/nutzungsbedingungen.html) · [Impressum](https://henrik-seebach.github.io/WorkoutHero/impressum.html)
