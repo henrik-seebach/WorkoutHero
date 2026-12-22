@@ -23,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _loading = false;
   bool _termsAccepted = false;
+  bool _ageConfirmed = false;
   String? _error;
 
   Future<void> _register() async {
@@ -34,6 +35,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
   if (_passwordController.text != _confirmController.text) {
     setState(() => _error = t('Passwörter stimmen nicht überein.', 'Passwords do not match.'));
+    return;
+  }
+  if (!_ageConfirmed) {
+    setState(() => _error = t('Du musst mindestens 16 Jahre alt sein.', 'You must be at least 16 years old.'));
     return;
   }
   if (!_termsAccepted) {
@@ -62,6 +67,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       data: {
         'username': username, // Profil wird in Supabase automatisch angelegt
         'terms_version': TermsGate.version,
+        'age_confirmed_16': true,
       },
     );
     // Supabase meldet bei bereits registrierter E-Mail (mit aktiver
@@ -149,6 +155,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
                 ],
                 const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Checkbox(
+                      value: _ageConfirmed,
+                      activeColor: const Color(0xFF8E2DE2),
+                      onChanged: (v) => setState(() => _ageConfirmed = v ?? false),
+                    ),
+                    Expanded(
+                      child: Text(t('Ich bin mindestens 16 Jahre alt.', 'I am at least 16 years old.'),
+                          style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                    ),
+                  ],
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

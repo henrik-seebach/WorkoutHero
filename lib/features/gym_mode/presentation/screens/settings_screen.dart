@@ -237,8 +237,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                   Navigator.pop(ctx);
                   if (L10n.lang.value == code) return;
                   await L10n.set(code);
-                  // Oberfläche neu aufbauen (wie nach dem Login), damit alle Texte wechseln
-                  await _goToLogin();
+                  // App zeichnet sich selbst neu (siehe app.dart), man bleibt hier
+                  if (mounted) setState(() {});
                 },
               ),
           ],
@@ -476,7 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           activeThumbColor: const Color(0xFF8E2DE2),
                           onChanged: (v) async {
                             await ThemeController.setDark(v);
-                            await _goToLogin();
+                            if (mounted) setState(() {});
                           },
                         ),
                         Divider(color: AppColors.t12, height: 1),
