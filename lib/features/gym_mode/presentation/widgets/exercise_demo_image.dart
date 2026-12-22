@@ -47,13 +47,11 @@ class _ExerciseDemoImageState extends State<ExerciseDemoImage> {
         height: 200,
         width: double.infinity,
         color: AppColors.t10,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          child: Image.asset(
-            widget.imagePaths[_index],
-            key: ValueKey(widget.imagePaths[_index]),
-            fit: BoxFit.contain,
-          ),
+        // Harte Wechsel statt Überblenden: sonst wirkt der Übergang wie ein drittes Bild
+        child: Image.asset(
+          widget.imagePaths[_index],
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
         ),
       ),
     );
