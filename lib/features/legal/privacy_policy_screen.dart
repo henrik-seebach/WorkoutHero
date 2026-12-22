@@ -22,9 +22,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
           '• Körperdaten: Größe, Gewicht, Geschlecht, Trainingserfahrung, Trainingsziel und Wochenziel.\n'
           '• Trainingsdaten: Trainingspläne, absolvierte Übungen, Sätze, Wiederholungen, Gewichte, Dauer, '
           'geschätzter Kalorienverbrauch, Highscores, XP, Level, Quests, Badges und Streak.\n'
-          '• Soziale Funktionen: Freundschaftsanfragen und Freundschaften.\n'
-          '• Nachrichten: Feedback, Problemmeldungen und Übungsanfragen, die du uns über die App schickst.\n'
-          '• App-Einstellungen: z.B. Sound und Erinnerungen.', '• Account: email address, password (stored encrypted only), username and optionally a profile picture.\n' '• Body data: height, weight, gender, training experience, training goal and weekly goal.\n' '• Training data: workout plans, completed exercises, sets, reps, weights, duration, ' 'estimated calories burned, highscores, XP, level, quests, badges and streak.\n' '• Social features: friend requests and friendships.\n' '• Messages: feedback, bug reports and exercise requests you send us through the app.\n' '• App settings: e.g. sound and reminders.')
+          '• Soziale Funktionen: Freundschaftsanfragen, Freundschaften und von dir blockierte Nutzer.\n'
+          '• Nachrichten: Feedback, Problemmeldungen, Übungsanfragen und Meldungen über andere Nutzer (inkl. gemeldetem Nutzer, Grund und Details), die du uns über die App schickst.\n'
+          '• App-Einstellungen: z.B. Sound und Erinnerungen.', '• Account: email address, password (stored encrypted only), username and optionally a profile picture.\n' '• Body data: height, weight, gender, training experience, training goal and weekly goal.\n' '• Training data: workout plans, completed exercises, sets, reps, weights, duration, ' 'estimated calories burned, highscores, XP, level, quests, badges and streak.\n' '• Social features: friend requests, friendships and users you have blocked.\n' '• Messages: feedback, bug reports, exercise requests and reports about other users (incl. the reported user, reason and details) you send us through the app.\n' '• App settings: e.g. sound and reminders.')
     ),
     (
       t('3. Kamera', '3. Camera'),

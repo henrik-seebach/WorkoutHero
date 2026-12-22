@@ -4,6 +4,7 @@ import '../../../../core/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../social/domain/friends_service.dart';
 import '../../../legal/privacy_policy_screen.dart';
+import '../../../legal/terms_screen.dart';
 import 'verify_email_screen.dart';
 import '../../../../core/l10n.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -21,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
+  bool _termsAccepted = false;
   String? _error;
 
   Future<void> _register() async {
@@ -32,6 +34,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
   if (_passwordController.text != _confirmController.text) {
     setState(() => _error = t('Passwörter stimmen nicht überein.', 'Passwords do not match.'));
+    return;
+  }
+  if (!_termsAccepted) {
+    setState(() => _error = t('Bitte akzeptiere die Nutzungsbedingungen.', 'Please accept the terms of use.'));
     return;
   }
   if (_passwordController.text.length < 6) {
@@ -53,7 +59,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final res = await SupabaseConfig.client.auth.signUp(
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      data: {'username': username}, // Profil wird in Supabase automatisch angelegt
+      data: {
+        'username': username, // Profil wird in Supabase automatisch angelegt
+        'terms_version': TermsGate.version,
+      },
     );
     // Supabase meldet bei bereits registrierter E-Mail (mit aktiver
     // Bestätigung) keinen Fehler, sondern einen User ohne Identitäten.
@@ -139,6 +148,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 14),
                   Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
                 ],
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _termsAccepted,
+                      activeColor: const Color(0xFF8E2DE2),
+                      onChanged: (v) => setState(() => _termsAccepted = v ?? false),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Wrap(
+                          children: [
+                            Text(t('Ich akzeptiere die ', 'I accept the '),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const TermsScreen())),
+                              child: Text(t('Nutzungsbedingungen', 'terms of use'),
+                                  style: TextStyle(
+                                      color: AppColors.t70,
+                                      fontSize: 12.5,
+                                      decoration: TextDecoration.underline)),
+                            ),
+                            Text(t(' und habe die ', ' and have read the '),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
+                              child: Text(t('Datenschutzerklärung', 'privacy policy'),
+                                  style: TextStyle(
+                                      color: AppColors.t70,
+                                      fontSize: 12.5,
+                                      decoration: TextDecoration.underline)),
+                            ),
+                            Text(t(' gelesen.', '.'),
+                                style: TextStyle(color: AppColors.t54, fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 28),
                 SizedBox(
                   height: 56,
@@ -152,29 +205,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: _loading
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : Text(t('Registrieren', 'Sign up'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
-                    child: Text.rich(
-                      TextSpan(
-                        style: TextStyle(color: AppColors.t38, fontSize: 12),
-                        children: [
-                          TextSpan(text: t('Mit der Registrierung akzeptierst du unsere ', 'By signing up you accept our ')),
-                          TextSpan(
-                            text: t('Datenschutzerklärung', 'privacy policy'),
-                            style: TextStyle(
-                                color: AppColors.t70,
-                                decoration: TextDecoration.underline),
-                          ),
-                          TextSpan(text: '.'),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

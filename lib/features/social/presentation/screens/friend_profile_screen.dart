@@ -4,6 +4,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../gym_mode/domain/badge_service.dart';
 import '../../domain/friends_service.dart';
 import '../../../../core/l10n.dart';
+import '../widgets/safety_actions.dart';
 
 class FriendProfileScreen extends StatelessWidget {
   final PublicProfile profile;
@@ -51,7 +52,19 @@ class FriendProfileScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(backgroundColor: Colors.transparent),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        actions: [
+          IconButton(
+            tooltip: t('Melden oder blockieren', 'Report or block'),
+            icon: const Icon(Icons.more_vert),
+            onPressed: () async {
+              final blocked = await SafetyActions.showSheet(context, profile);
+              if (blocked && context.mounted) Navigator.pop(context, true);
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),

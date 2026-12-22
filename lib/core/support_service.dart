@@ -9,7 +9,7 @@ import 'l10n.dart';
 class SupportService {
   /// Öffentliche Support-Adresse – vor dem Store-Release ggf. anpassen.
   static const supportEmail = 'workoutherosupport@gmail.com';
-  static const appVersion = '1.0.0';
+  static const appVersion = '1.0.2';
 
   static Future<void> send({
     required String type, // 'exercise_request' | 'feedback' | 'bug'
@@ -22,6 +22,23 @@ class SupportService {
       'email': user?.email,
       'type': type,
       'message': message.trim(),
+      'app_version': appVersion,
+    });
+  }
+
+  /// Nutzer melden (Profilbild, Benutzername, Verhalten).
+  static Future<void> report({
+    required String reportedUserId,
+    required String message,
+  }) async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    await client.from('user_messages').insert({
+      'user_id': user?.id,
+      'email': user?.email,
+      'type': 'report',
+      'message': message.trim(),
+      'reported_user': reportedUserId,
       'app_version': appVersion,
     });
   }

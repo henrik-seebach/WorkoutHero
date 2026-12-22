@@ -12,6 +12,8 @@ import '../../../auth/presentation/screens/change_password_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../legal/privacy_policy_screen.dart';
 import '../../../legal/impressum_screen.dart';
+import '../../../legal/terms_screen.dart';
+import '../../../social/presentation/screens/blocked_users_screen.dart';
 import '../../../onboarding/presentation/screens/intro_tour_screen.dart';
 import '../../../../core/l10n.dart';
 import '../../../../core/avatar_service.dart';
@@ -571,6 +573,22 @@ class _SettingsScreenState extends State<SettingsScreen>
                           trailing: Icon(Icons.chevron_right, color: AppColors.t38),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => const PrivacyPolicyScreen())),
+                        ),
+                        Divider(color: AppColors.t12, height: 1),
+                        ListTile(
+                          leading: Icon(Icons.gavel_outlined, color: AppColors.t70),
+                          title: Text(t('Nutzungsbedingungen', 'Terms of use'), style: TextStyle(color: AppColors.text)),
+                          trailing: Icon(Icons.chevron_right, color: AppColors.t38),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => const TermsScreen())),
+                        ),
+                        Divider(color: AppColors.t12, height: 1),
+                        ListTile(
+                          leading: Icon(Icons.block, color: AppColors.t70),
+                          title: Text(t('Blockierte Nutzer', 'Blocked users'), style: TextStyle(color: AppColors.text)),
+                          trailing: Icon(Icons.chevron_right, color: AppColors.t38),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => const BlockedUsersScreen())),
                         ),
                         Divider(color: AppColors.t12, height: 1),
                         ListTile(

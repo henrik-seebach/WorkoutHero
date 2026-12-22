@@ -170,6 +170,21 @@ class FriendsService {
   static Future<void> remove(String friendshipId) =>
       _c.from('friendships').delete().eq('id', friendshipId);
 
+  /// Blockieren: entfernt auch Freundschaft/Anfragen in beide Richtungen.
+  static Future<void> block(String userId) =>
+      _c.rpc('block_user', params: {'target': userId});
+
+  static Future<void> unblock(String userId) =>
+      _c.from('blocks').delete().eq('blocker', _me).eq('blocked', userId);
+
+  static Future<List<({String id, String? username})>> blockedUsers() async {
+    final res = await _c.rpc('my_blocked_users');
+    return [
+      for (final r in res as List)
+        (id: r['id'] as String, username: r['username'] as String?)
+    ];
+  }
+
   static const _seenKey = 'friends_seen_at';
 
   /// Rote Zahl am Freunde-Button: offene Anfragen an mich + neu angenommene

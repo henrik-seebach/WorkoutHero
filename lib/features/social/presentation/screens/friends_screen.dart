@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/safety_actions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../domain/friends_service.dart';
@@ -97,6 +98,21 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _decline(FriendRequest r) async {
     await FriendsService.remove(r.friendshipId);
     _load();
+  }
+
+  Future<void> _openProfile(PublicProfile p) async {
+    final changed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => FriendProfileScreen(profile: p)));
+    if (changed == true) _load();
+  }
+
+  Future<void> _safety(PublicProfile p, {FriendRequest? friend}) async {
+    final changed = await SafetyActions.showSheet(context, p,
+        onRemoveFriend: friend == null ? null : () => _removeFriend(friend));
+    if (changed) {
+      setState(() => _results.removeWhere((r) => r.id == p.id));
+      _load();
+    }
   }
 
   Future<void> _removeFriend(FriendRequest r) async {
@@ -297,6 +313,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
           for (final p in _results)
             _PersonTile(
               profile: p,
+              onLongPress: () => _safety(p),
               trailing: friendIds.contains(p.id)
                   ? _StatusText(t('Befreundet', 'Friends'))
                   : _outgoing.contains(p.id)
@@ -321,6 +338,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
           for (final r in _incoming)
             _PersonTile(
               profile: r.profile,
+              onTap: () => _openProfile(r.profile),
+              onLongPress: () => _safety(r.profile),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -355,16 +374,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
             _PersonTile(
               profile: f.profile,
               showStreak: true,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => FriendProfileScreen(profile: f.profile),
-              )),
-              onLongPress: () => _removeFriend(f),
+              onTap: () => _openProfile(f.profile),
+              onLongPress: () => _safety(f.profile, friend: f),
               trailing: Icon(Icons.chevron_right, color: AppColors.t24),
             ),
         if (_friends.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text(t('Lange drücken zum Entfernen', 'Long-press to remove'),
+            child: Text(t('Lange drücken für Entfernen, Melden oder Blockieren', 'Long-press to remove, report or block'),
                 style: TextStyle(color: AppColors.t24, fontSize: 11)),
           ),
       ],

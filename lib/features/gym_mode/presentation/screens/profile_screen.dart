@@ -12,6 +12,7 @@ import '../../../pose_tracking/presentation/widgets/level_ring.dart';
 import '../../domain/badge_service.dart';
 import '../../../../core/l10n.dart';
 import '../../../../core/avatar_service.dart';
+import '../../../legal/terms_screen.dart';
 import '../../../../core/widgets/user_avatar.dart';
 
 enum _ChartPeriod { day, week, month }
@@ -99,6 +100,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<void> _pickAvatar() async {
+    if (!await TermsGate.ensureAccepted(context)) return;
+    await _avatarAction(() async {
+      await AvatarService.pickAndUpload();
+    });
+  }
+
   void _showAvatarOptions() {
     showModalBottomSheet(
       context: context,
@@ -117,9 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(color: AppColors.t54, fontSize: 12)),
               onTap: () {
                 Navigator.pop(ctx);
-                _avatarAction(() async {
-                  await AvatarService.pickAndUpload();
-                });
+                _pickAvatar();
               },
             ),
             if (_avatarUrl != null)
