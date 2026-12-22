@@ -2,7 +2,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Profilbilder im privaten Storage-Bucket "avatars".
-/// Pfad: <user-id>/avatar_<zeit>.<endung>. Sichtbar nur für einen selbst,
+/// Pfad: `<user-id>/avatar_<zeit>.<endung>`. Sichtbar nur für einen selbst,
 /// Freunde und offene Anfragen (Storage-Policy "avatars_select").
 class AvatarService {
   static const _bucket = 'avatars';
@@ -34,15 +34,11 @@ class AvatarService {
   /// Mehrere Pfade auf einmal signieren (Freundesliste).
   static Future<Map<String, String>> signedUrls(List<String> paths) async {
     if (paths.isEmpty) return {};
-    try {
-      final res = await _c.storage.from(_bucket).createSignedUrls(paths, 3600);
-      return {
-        for (final s in res)
-          if (s.signedUrl.isNotEmpty) s.path: s.signedUrl,
-      };
-    } catch (_) {
-      return {};
-    }
+    final urls = await Future.wait(paths.map(signedUrl));
+    return {
+      for (var i = 0; i < paths.length; i++)
+        if (urls[i] != null) paths[i]: urls[i]!,
+    };
   }
 
   /// Bild aus der Galerie wählen und hochladen.
