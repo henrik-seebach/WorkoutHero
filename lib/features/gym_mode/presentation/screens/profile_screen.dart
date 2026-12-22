@@ -10,6 +10,8 @@ import '../../domain/xp_service.dart';
 import '../../../pose_tracking/presentation/widgets/level_ring.dart';
 import '../../domain/badge_service.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/avatar_service.dart';
+import '../../../../core/widgets/user_avatar.dart';
 
 enum _ChartPeriod { day, week, month }
 
@@ -60,6 +62,80 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _expanded = false;
   bool _badgesExpanded = false;
   int _friendNotifications = 0;
+  String? _avatarUrl;
+  String? _username;
+  bool _avatarBusy = false;
+
+  Future<void> _loadAvatar() async {
+    final url = await AvatarService.myUrl();
+    final name = await FriendsService.getMyUsername();
+    if (mounted) {
+      setState(() {
+        _avatarUrl = url;
+        _username = name;
+      });
+    }
+  }
+
+  Future<void> _avatarAction(Future<void> Function() action) async {
+    setState(() => _avatarBusy = true);
+    try {
+      await action();
+      await _loadAvatar();
+    } on NoProfileException {
+      _snack(t('Lege zuerst unter Freunde einen Benutzernamen an.',
+          'Please create a username under Friends first.'));
+    } catch (_) {
+      _snack(t('Das hat nicht geklappt. Bitte versuch es nochmal.',
+          'That didn\'t work. Please try again.'));
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
+  }
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  void _showAvatarOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF17171F),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined, color: Colors.cyanAccent),
+              title: Text(t('Profilbild auswählen', 'Choose profile picture'),
+                  style: const TextStyle(color: Colors.white)),
+              subtitle: Text(t('Nur deine Freunde sehen dein Bild.', 'Only your friends can see your picture.'),
+                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _avatarAction(() async {
+                  await AvatarService.pickAndUpload();
+                });
+              },
+            ),
+            if (_avatarUrl != null)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                title: Text(t('Profilbild entfernen', 'Remove profile picture'),
+                    style: const TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _avatarAction(AvatarService.remove);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _loadFriendNotifications() async {
     final n = await FriendsService.notificationCount();
@@ -84,6 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadAvatar();
     WorkoutHistoryService.version.addListener(_load);
   }
 
@@ -319,14 +396,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
     children: [
       LevelRing(
         level: levelInfo.level,
-        child: Container(
-          width: 80,
-          height: 80,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(colors: [Colors.cyanAccent, Color(0xFF8E2DE2)]),
+        child: GestureDetector(
+          onTap: _avatarBusy ? null : _showAvatarOptions,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              UserAvatar(imageUrl: _avatarUrl, name: _username, size: 80),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF17171F),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFF0D0D12), width: 2),
+                  ),
+                  child: const Icon(Icons.photo_camera_outlined,
+                      color: Colors.white70, size: 14),
+                ),
+              ),
+              if (_avatarBusy)
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                ),
+            ],
           ),
-          child: const Icon(Icons.person, color: Colors.white, size: 40),
         ),
       ),
       Positioned(

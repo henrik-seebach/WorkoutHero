@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase_kv.dart';
+import '../../../core/avatar_service.dart';
 
 class PublicProfile {
   final String id;
@@ -9,6 +10,9 @@ class PublicProfile {
   final int totalWorkouts;
   final int totalReps;
   final List<({String id, String tier})> topBadges;
+  final String? avatarPath;
+  /// Signierte URL, wird nach dem Laden gesetzt.
+  String? avatarUrl;
 
   PublicProfile({
     required this.id,
@@ -18,6 +22,8 @@ class PublicProfile {
     this.totalWorkouts = 0,
     this.totalReps = 0,
     this.topBadges = const [],
+    this.avatarPath,
+    this.avatarUrl,
   });
 
   factory PublicProfile.fromRow(Map<String, dynamic> r) => PublicProfile(
@@ -33,6 +39,7 @@ class PublicProfile {
                   tier: b['tier'] as String,
                 ))
             .toList(),
+        avatarPath: r['avatar_path'] as String?,
       );
 }
 
@@ -112,10 +119,16 @@ class FriendsService {
   static Future<Map<String, PublicProfile>> _profilesFor(List<String> ids) async {
     if (ids.isEmpty) return {};
     final res = await _c.from('profiles').select().inFilter('id', ids);
-    return {
+    final map = {
       for (final r in res as List)
         (r['id'] as String): PublicProfile.fromRow(Map<String, dynamic>.from(r))
     };
+    final urls = await AvatarService.signedUrls(
+        map.values.map((p) => p.avatarPath).whereType<String>().toList());
+    for (final p in map.values) {
+      p.avatarUrl = urls[p.avatarPath];
+    }
+    return map;
   }
 
   /// Lädt Freunde, eingehende und ausgehende Anfragen auf einmal.

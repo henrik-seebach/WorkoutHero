@@ -13,6 +13,7 @@ import '../../../legal/privacy_policy_screen.dart';
 import '../../../legal/impressum_screen.dart';
 import '../../../onboarding/presentation/screens/intro_tour_screen.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/avatar_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -195,6 +196,7 @@ class _SettingsScreenState extends State<SettingsScreen>
 
     setState(() => _deleting = true);
     try {
+      await AvatarService.deleteAllMine();
       await Supabase.instance.client.rpc('delete_my_account');
       await NotificationService.cancelAll();
       await HomeWidgetService.clear();

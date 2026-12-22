@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import '../../domain/friends_service.dart';
 import 'friend_profile_screen.dart';
 import '../../../../core/l10n.dart';
@@ -411,18 +412,8 @@ class _PersonTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [Colors.cyanAccent, _purple]),
-                  ),
-                  child: Text(profile.username[0].toUpperCase(),
-                      style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
+                UserAvatar(
+                    imageUrl: profile.avatarUrl, name: profile.username, size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

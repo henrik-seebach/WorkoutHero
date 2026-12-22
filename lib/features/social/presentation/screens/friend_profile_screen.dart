@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import '../../../gym_mode/domain/badge_service.dart';
 import '../../domain/friends_service.dart';
 import '../../../../core/l10n.dart';
@@ -55,21 +56,8 @@ class FriendProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           children: [
             Center(
-              child: Container(
-                width: 88,
-                height: 88,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                      colors: [Colors.cyanAccent, Color(0xFF8E2DE2)]),
-                ),
-                child: Text(profile.username[0].toUpperCase(),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold)),
-              ),
+              child: UserAvatar(
+                  imageUrl: profile.avatarUrl, name: profile.username, size: 88),
             ),
             const SizedBox(height: 14),
             Center(
