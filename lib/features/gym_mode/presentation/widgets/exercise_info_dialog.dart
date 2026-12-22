@@ -30,7 +30,8 @@ void showExerciseInfoDialog(BuildContext context, Exercise exercise) {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExerciseDemoImage(imagePaths: info.demoImages),
+            ExerciseDemoImage(
+                imagePaths: info.demoImages.isNotEmpty ? info.demoImages : demoImagesFor(exercise)),
             const SizedBox(height: 16),
             label(t('AUSFÜHRUNG', 'HOW TO')),
             const SizedBox(height: 4),

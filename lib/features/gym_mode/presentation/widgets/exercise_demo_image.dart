@@ -43,9 +43,10 @@ class _ExerciseDemoImageState extends State<ExerciseDemoImage> {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: SizedBox(
-        height: 160,
+      child: Container(
+        height: 200,
         width: double.infinity,
+        color: AppColors.t10,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),
           child: Image.asset(
