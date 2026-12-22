@@ -136,8 +136,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
   int get _manualReps => _isDual ? _manualLeft.clamp(0, _manualRight) : _manualLeft;
 
   /// Ohne Kamera: Wiederholungen nach dem Satz eintragen.
-  Future<void> _enterManualReps() async {
-    if (_phase != _WorkoutPhase.active) return;
+  Future<bool> _enterManualReps() async {
+    if (_phase != _WorkoutPhase.active) return false;
     final target = widget.config.targetReps;
     final result = await showModalBottomSheet<({int left, int right})>(
       context: context,
@@ -151,23 +151,22 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
         right: _manualRight > 0 ? _manualRight : target,
       ),
     );
-    if (result == null || !mounted) return;
+    if (result == null || !mounted) return false;
     setState(() {
       _manualLeft = result.left;
       _manualRight = _isDual ? result.right : 0;
-      if (!_targetReachedThisSet && _manualReps >= target) {
-        _targetReachedThisSet = true;
-        if (_isLastSet) _showMotivationPopup = true;
-      }
+      // Kein Motivations-Popup: ohne Kamera ist der Satz schon vorbei
+      if (_manualReps >= target) _targetReachedThisSet = true;
     });
+    return true;
   }
 
-  /// Satz abschließen. Ohne Kamera und ohne eingetragene Reps
-  /// erst den Eintrage-Dialog öffnen.
+  /// Satz abschließen. Ohne Kamera und ohne eingetragene Reps erst
+  /// eintragen lassen – nach „Speichern“ geht es direkt weiter.
   Future<void> _onFinishPressed() async {
     if (_countManually && _manualLeft == 0 && _manualRight == 0) {
-      await _enterManualReps();
-      return;
+      final saved = await _enterManualReps();
+      if (!saved || !mounted) return;
     }
     _finishCurrentSet();
   }
@@ -1433,7 +1432,7 @@ class _RoundButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, color: _C.text, size: size * 0.45),
+          child: Icon(icon, color: Colors.white, size: size * 0.45),
         ),
       ),
     );
@@ -1455,7 +1454,6 @@ class _C {
   static Color get t38 => light ? AppColors.t38 : Colors.white38;
   static Color get t24 => light ? AppColors.t24 : Colors.white24;
   static Color get t12 => light ? AppColors.t12 : Colors.white12;
-  static Color get t10 => light ? AppColors.t10 : Colors.white10;
   static Color get cyan => light ? AppColors.cyan : Colors.cyanAccent;
   static Color get green => light ? AppColors.green : Colors.greenAccent;
   static Color get scrim45 => light ? Colors.white.withValues(alpha: 0.7) : Colors.black45;

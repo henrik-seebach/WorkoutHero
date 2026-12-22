@@ -7,9 +7,11 @@ class ThemeController {
   static const _key = 'dark_mode';
   static final isDark = ValueNotifier<bool>(true);
 
+  /// Ohne eigene Wahl folgt die App dem Handy-Design (hell/dunkel).
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    isDark.value = prefs.getBool(_key) ?? true;
+    final system = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    isDark.value = prefs.getBool(_key) ?? (system == Brightness.dark);
   }
 
   static Future<void> setDark(bool value) async {
