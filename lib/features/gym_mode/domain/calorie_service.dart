@@ -7,6 +7,8 @@ import 'exercise.dart';
 /// dafür gibt es einen kleinen Korrekturfaktor. Bleibt eine Schätzung.
 class CalorieService {
   static double _metFor(Exercise exercise) {
+    // Wadenheben ist Körpergewicht, aber eine kleine Muskelgruppe
+    if (exercise == Exercise.calfRaise) return 4.0;
     if (exercise.equipmentType == EquipmentType.bodyweight) return 8.0;
     if (exercise.muscleWeights.any((w) =>
         w.group == MuscleGroup.frontThigh ||

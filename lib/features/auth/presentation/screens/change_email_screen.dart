@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 /// E-Mail-Adresse ändern:
 /// 1. aktuelles Passwort + neue E-Mail eingeben (Passwort schützt vor Fremdzugriff)
@@ -120,6 +121,10 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
 
   Widget _field(TextEditingController c, String hint, IconData icon,
       {bool obscure = false, TextInputType? type, bool big = false}) {
+    if (!big) {
+      return AppTextField(
+          controller: c, hint: hint, icon: icon, obscure: obscure, keyboardType: type);
+    }
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF17171F),
@@ -131,7 +136,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
         obscureText: obscure,
         keyboardType: type,
         textAlign: big ? TextAlign.center : TextAlign.start,
-        maxLength: big ? 8 : null,
+        maxLength: big ? 10 : null,
         style: TextStyle(
             color: Colors.white,
             fontSize: big ? 26 : 16,
@@ -178,9 +183,12 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 const SizedBox(height: 14),
                 _field(_pwCtrl, t('Aktuelles Passwort', 'Current password'), Icons.lock_outline,
                     obscure: true),
-              ] else
-                _field(_codeCtrl, '••••••', Icons.pin_outlined,
+              ] else ...[
+                const SpamHint(),
+                const SizedBox(height: 14),
+                _field(_codeCtrl, 'Code', Icons.pin_outlined,
                     type: TextInputType.number, big: true),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 14),
                 Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 13)),

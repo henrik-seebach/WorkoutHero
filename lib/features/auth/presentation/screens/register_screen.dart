@@ -5,6 +5,7 @@ import '../../../social/domain/friends_service.dart';
 import '../../../legal/privacy_policy_screen.dart';
 import 'verify_email_screen.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -194,25 +195,10 @@ class _RegField extends StatelessWidget {
   const _RegField({required this.controller, required this.hint, required this.icon, this.obscure = false});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
+  Widget build(BuildContext context) => AppTextField(
         controller: controller,
-        obscureText: obscure,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white38, size: 20),
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+        hint: hint,
+        icon: icon,
+        obscure: obscure,
+      );
 }

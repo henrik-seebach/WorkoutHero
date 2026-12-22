@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
-/// E-Mail bestätigen per 6-stelligem Code (nach der Registrierung oder
+/// E-Mail bestätigen per Code (nach der Registrierung oder
 /// beim Login mit unbestätigter Adresse). Danach ist der Nutzer angemeldet.
 /// Voraussetzung in Supabase: Mail-Vorlage "Confirm signup" enthält {{ .Token }}.
 class VerifyEmailScreen extends StatefulWidget {
@@ -105,12 +106,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(
-                t('Wir haben einen 6-stelligen Code an ${widget.email} geschickt. Schau auch im Spam-Ordner nach.',
-                    'We sent a 6-digit code to ${widget.email}. Also check your spam folder.'),
+                t('Wir haben einen Bestätigungscode an ${widget.email} geschickt.',
+                    'We sent a confirmation code to ${widget.email}.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white54, fontSize: 14),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 16),
+              const SpamHint(),
+              const SizedBox(height: 20),
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF17171F),
@@ -121,13 +124,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   controller: _codeCtrl,
                   autofocus: true,
                   keyboardType: TextInputType.number,
-                  maxLength: 8,
+                  maxLength: 10,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       color: Colors.white, fontSize: 26, letterSpacing: 8),
                   decoration: const InputDecoration(
                     counterText: '',
-                    hintText: '••••••',
+                    hintText: 'Code',
                     hintStyle: TextStyle(color: Colors.white24, letterSpacing: 8),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(vertical: 16),

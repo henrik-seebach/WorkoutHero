@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
-/// Passwort zurücksetzen per 6-stelligem Code aus der E-Mail.
+/// Passwort zurücksetzen per Code aus der E-Mail.
 /// Funktioniert ohne Deep-Link: Code in der App eingeben, neues Passwort setzen.
 /// Voraussetzung in Supabase: Mail-Vorlage "Reset Password" enthält {{ .Token }}.
 class ForgotPasswordScreen extends StatefulWidget {
@@ -100,29 +101,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _field(TextEditingController c, String hint, IconData icon,
-      {bool obscure = false, TextInputType? type}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
-        controller: c,
-        obscureText: obscure,
-        keyboardType: type,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white38, size: 20),
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+          {bool obscure = false, TextInputType? type}) =>
+      AppTextField(
+          controller: c, hint: hint, icon: icon, obscure: obscure, keyboardType: type);
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +124,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const SizedBox(height: 6),
               Text(
                 _codeSent
-                    ? t('Wir haben dir einen 6-stelligen Code geschickt. Gib ihn hier ein und wähle ein neues Passwort.', 'We sent you a 6-digit code. Enter it here and choose a new password.')
+                    ? t('Wir haben dir einen Code geschickt. Gib ihn hier ein und wähle ein neues Passwort.', 'We sent you a code. Enter it here and choose a new password.')
                     : t('Gib deine E-Mail ein. Wir schicken dir einen Code zum Zurücksetzen.', 'Enter your email. We\'ll send you a code to reset your password.'),
                 style: const TextStyle(color: Colors.white54, fontSize: 14),
               ),
@@ -151,6 +132,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               _field(_emailCtrl, t('E-Mail', 'Email'), Icons.email_outlined,
                   type: TextInputType.emailAddress),
               if (_codeSent) ...[
+                const SizedBox(height: 14),
+                const SpamHint(),
                 const SizedBox(height: 14),
                 _field(_codeCtrl, t('Code aus der E-Mail', 'Code from the email'), Icons.pin_outlined,
                     type: TextInputType.number),

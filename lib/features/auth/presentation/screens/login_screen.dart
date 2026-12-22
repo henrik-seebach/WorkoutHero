@@ -5,6 +5,7 @@ import 'forgot_password_screen.dart';
 import 'verify_email_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -197,27 +198,11 @@ class _AuthField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17171F),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
+  Widget build(BuildContext context) => AppTextField(
         controller: controller,
-        obscureText: obscure,
+        hint: hint,
+        icon: icon,
+        obscure: obscure,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white38, size: 20),
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
-      ),
-    );
-  }
+      );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 /// Passwort ändern, wenn man angemeldet ist (aktuelles Passwort zur Sicherheit).
 class ChangePasswordScreen extends StatefulWidget {
@@ -73,25 +74,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     }
   }
 
-  Widget _field(TextEditingController c, String hint) => Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF17171F),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: TextField(
-          controller: c,
-          obscureText: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.lock_outline, color: Colors.white38, size: 20),
-            hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          ),
-        ),
-      );
+  Widget _field(TextEditingController c, String hint) => AppTextField(
+      controller: c, hint: hint, icon: Icons.lock_outline, obscure: true);
 
   @override
   Widget build(BuildContext context) {
