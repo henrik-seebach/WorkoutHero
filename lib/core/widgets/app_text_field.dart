@@ -92,8 +92,8 @@ class SpamHint extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              t('Keine E-Mail bekommen? Schau unbedingt in deinem Spam-Ordner nach. Die Mail kommt von workoutherosupport@gmail.com. Markiere sie am besten als „Kein Spam“.',
-                  'No email? Please check your spam folder. The email comes from workoutherosupport@gmail.com. Marking it as "Not spam" helps.'),
+              t('Keine E-Mail bekommen? Schau unbedingt in deinem Spam-Ordner nach. Die Mail kommt von noreply@workout-hero.de. Markiere sie am besten als „Kein Spam“.',
+                  'No email? Please check your spam folder. The email comes from noreply@workout-hero.de. Marking it as "Not spam" helps.'),
               style: TextStyle(color: AppColors.text, fontSize: 13, height: 1.35),
             ),
           ),
