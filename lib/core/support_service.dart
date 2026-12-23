@@ -9,7 +9,7 @@ import 'l10n.dart';
 class SupportService {
   /// Öffentliche Support-Adresse – vor dem Store-Release ggf. anpassen.
   static const supportEmail = 'workoutherosupport@gmail.com';
-  static const appVersion = '1.0.3';
+  static const appVersion = '1.0.4';
 
   static Future<void> send({
     required String type, // 'exercise_request' | 'feedback' | 'bug'
