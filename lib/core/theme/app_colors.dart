@@ -42,5 +42,12 @@ class AppColors {
   static Color get t10 => _d ? Colors.white10 : _ink.withValues(alpha: 0.08);
 
   static Color get cyan => _d ? Colors.cyanAccent : const Color(0xFF00838F);
+
+  /// Tags von Trainingsplänen: Dark = Lila, Light = Türkis
+  static Color get tag => _d ? const Color(0xFFB57BFF) : const Color(0xFF00838F);
+  static Color get tagBg => tag.withValues(alpha: _d ? 0.18 : 0.13);
+
+  /// BEISPIEL-Badge: jeweils die andere Akzentfarbe, damit es sich abhebt
+  static Color get exampleBadge => _d ? Colors.cyanAccent : purple;
   static Color get green => _d ? Colors.greenAccent : const Color(0xFF2E7D32);
 }
