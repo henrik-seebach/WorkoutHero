@@ -12,18 +12,19 @@ class PlanTagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = highlight ? AppColors.cyan : AppColors.t54;
+    final color = highlight ? AppColors.exampleBadge : AppColors.tag;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: highlight ? AppColors.cyan.withValues(alpha: 0.15) : AppColors.t10,
+        color: highlight ? AppColors.exampleBadge.withValues(alpha: 0.15) : AppColors.tagBg,
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
       ),
       child: Text(label,
           style: TextStyle(
               color: color,
               fontSize: 10,
-              fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+              fontWeight: bold ? FontWeight.bold : FontWeight.w600,
               letterSpacing: bold ? 1 : 0)),
     );
   }

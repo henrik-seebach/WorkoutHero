@@ -86,7 +86,11 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                 children: [
                   for (final s in suggestions)
                     ActionChip(
-                      label: Text(s, style: const TextStyle(fontSize: 12)),
+                      label: Text(s,
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.tag)),
+                      backgroundColor: AppColors.tagBg,
+                      side: BorderSide(color: AppColors.tag.withValues(alpha: 0.4)),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.pop(ctx, s),
                     ),
@@ -309,7 +313,12 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                   children: [
                     for (final tag in _plan!.tags)
                       InputChip(
-                        label: Text(tag, style: const TextStyle(fontSize: 12)),
+                        label: Text(tag,
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.tag)),
+                        backgroundColor: AppColors.tagBg,
+                        side: BorderSide(color: AppColors.tag.withValues(alpha: 0.4)),
+                        deleteIconColor: AppColors.tag,
                         visualDensity: VisualDensity.compact,
                         onDeleted: () {
                           setState(() => _plan!.tags.remove(tag));
@@ -318,8 +327,10 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                       ),
                     if (_plan!.tags.length < 6)
                       ActionChip(
-                        avatar: Icon(Icons.add, size: 16, color: AppColors.t70),
-                        label: Text(t('Tag', 'Tag'), style: const TextStyle(fontSize: 12)),
+                        avatar: Icon(Icons.add, size: 16, color: AppColors.tag),
+                        label: Text(t('Tag', 'Tag'),
+                            style: TextStyle(fontSize: 12, color: AppColors.tag)),
+                        side: BorderSide(color: AppColors.tag.withValues(alpha: 0.4)),
                         visualDensity: VisualDensity.compact,
                         onPressed: _addTag,
                       ),

@@ -75,11 +75,17 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                 children: [
                   for (final tag in allTags) ...[
                     FilterChip(
-                      label: Text(tag, style: const TextStyle(fontSize: 12)),
+                      label: Text(tag,
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _filterTags.contains(tag) ? Colors.white : AppColors.tag)),
                       selected: _filterTags.contains(tag),
                       showCheckmark: false,
                       visualDensity: VisualDensity.compact,
-                      selectedColor: const Color(0xFF8E2DE2).withValues(alpha: 0.35),
+                      backgroundColor: AppColors.tagBg,
+                      side: BorderSide(color: AppColors.tag.withValues(alpha: 0.4)),
+                      selectedColor: AppColors.tag,
                       onSelected: (v) => setState(() {
                         v ? _filterTags.add(tag) : _filterTags.remove(tag);
                       }),
