@@ -30,6 +30,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   bool _soundEnabled = true;
   bool _reminders = true;
+  bool _plansVisible = true;
   bool _cameraTracking = true;
   bool _awaitingCameraSettings = false;
   bool _deleting = false;
@@ -48,10 +49,12 @@ class _SettingsScreenState extends State<SettingsScreen>
     final reminders = await UserPrefsService.getRemindersEnabled();
     final camera = await CameraAccess.canTrack();
     final body = await UserPrefsService.getBodyData();
+    final plansVisible = await WorkoutPlanService.getVisibleToFriends();
     if (mounted) {
       setState(() {
         _soundEnabled = sound;
         _reminders = reminders;
+        _plansVisible = plansVisible;
         _cameraTracking = camera;
         _bodyData = body;
         _loaded = true;
@@ -510,6 +513,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                           value: _reminders,
                           activeThumbColor: const Color(0xFF8E2DE2),
                           onChanged: _toggleReminders,
+                        ),
+                        Divider(color: AppColors.t12, height: 1),
+                        SwitchListTile(
+                          secondary: Icon(Icons.group_outlined, color: AppColors.t70),
+                          title: Text(t('Pläne für Freunde sichtbar', 'Plans visible to friends'), style: TextStyle(color: AppColors.text)),
+                          subtitle: Text(t('Freunde können deine Pläne ansehen und kopieren', 'Friends can view and copy your plans'), style: TextStyle(color: AppColors.t38, fontSize: 12)),
+                          value: _plansVisible,
+                          activeThumbColor: const Color(0xFF8E2DE2),
+                          onChanged: (v) async {
+                            setState(() => _plansVisible = v);
+                            await WorkoutPlanService.setVisibleToFriends(v);
+                          },
                         ),
                         Divider(color: AppColors.t12, height: 1),
                         ListTile(

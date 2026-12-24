@@ -5,6 +5,7 @@ import '../../domain/workout_plan.dart';
 import 'workout_plan_edit_screen.dart';
 import '../../domain/workout_session.dart';
 import 'plan_progress_screen.dart';
+import '../widgets/plan_tags.dart';
 import '../../../../core/l10n.dart';
 
 class WorkoutPlansScreen extends StatefulWidget {
@@ -17,6 +18,82 @@ class WorkoutPlansScreen extends StatefulWidget {
 class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
   List<WorkoutPlan> _plans = [];
   bool _loaded = false;
+  final _search = TextEditingController();
+  final Set<String> _filterTags = {};
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<WorkoutPlan> get _filtered {
+    final q = _search.text.trim().toLowerCase();
+    final f = _filterTags.map((e) => e.toLowerCase()).toSet();
+    return _plans.where((p) {
+      final tags = p.tags.map((e) => e.toLowerCase()).toSet();
+      if (!tags.containsAll(f)) return false;
+      if (q.isEmpty) return true;
+      return p.name.toLowerCase().contains(q) || tags.any((t) => t.contains(q));
+    }).toList();
+  }
+
+  Widget _searchHeader(List<String> allTags) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            style: TextStyle(color: AppColors.text),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: t('Pläne oder Tags suchen', 'Search plans or tags'),
+              prefixIcon: Icon(Icons.search, color: AppColors.t38, size: 20),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: Icon(Icons.close, color: AppColors.t38, size: 18),
+                      onPressed: () => setState(() => _search.clear()),
+                    ),
+              filled: true,
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          if (allTags.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 34,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final tag in allTags) ...[
+                    FilterChip(
+                      label: Text(tag, style: const TextStyle(fontSize: 12)),
+                      selected: _filterTags.contains(tag),
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      selectedColor: const Color(0xFF8E2DE2).withValues(alpha: 0.35),
+                      onSelected: (v) => setState(() {
+                        v ? _filterTags.add(tag) : _filterTags.remove(tag);
+                      }),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -142,12 +219,26 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                   ),
                 )
               : SafeArea(
-                  child: ListView.separated(
+                  child: Builder(builder: (context) {
+                    final allTags = WorkoutPlanService.allTags(_plans);
+                    // Filter-Tags entfernen, die es nicht mehr gibt
+                    _filterTags.removeWhere((f) => !allTags.contains(f));
+                    final list = _filtered;
+                    return Column(
+                    children: [
+                      _searchHeader(allTags),
+                      Expanded(
+                        child: list.isEmpty
+                            ? Center(
+                                child: Text(t('Keine passenden Pläne.', 'No matching plans.'),
+                                    style: TextStyle(color: AppColors.t54)),
+                              )
+                            : ListView.separated(
                     padding: const EdgeInsets.all(20),
-                    itemCount: _plans.length,
+                    itemCount: list.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final plan = _plans[index];
+                      final plan = list[index];
                       return Material(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
@@ -164,56 +255,8 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                             ),
                             child: Row(
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              plan.name,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: AppColors.text,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ),
-                                          if (plan.isExample) ...[
-                                            const SizedBox(width: 8),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.cyan.withValues(alpha: 0.15),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Text(t('BEISPIEL', 'EXAMPLE'),
-                                                  style: TextStyle(
-                                                      color: AppColors.cyan,
-                                                      fontSize: 10,
-                                                      fontWeight: FontWeight.bold,
-                                                      letterSpacing: 1)),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        plan.exercises.length < 3
-                                            ? t('${plan.exercises.length} Übungen · mind. 3 nötig', '${plan.exercises.length} exercises · at least 3 needed')
-                                            : t('${plan.exercises.length} Übungen', '${plan.exercises.length} exercises'),
-                                        style: TextStyle(
-                                            color: plan.exercises.length < 3
-                                                ? Colors.orangeAccent
-                                                : AppColors.t54,
-                                            fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                Expanded(child: PlanCardInfo(plan: plan)),
+                                const SizedBox(width: 8),
                                 Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -280,6 +323,10 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                       );
                     },
                   ),
+                      ),
+                    ],
+                  );
+                  }),
                 ),
     );
   }

@@ -16,6 +16,7 @@ class WorkoutPlanEditScreen extends StatefulWidget {
 class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
   WorkoutPlan? _plan;
   TextEditingController? _nameController;
+  List<String> _knownTags = [];
 
   @override
   void initState() {
@@ -26,9 +27,11 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
   Future<void> _load() async {
     final plans = await WorkoutPlanService.getAll();
     final plan = plans.firstWhere((p) => p.id == widget.planId);
+    if (!mounted) return;
     setState(() {
       _plan = plan;
       _nameController = TextEditingController(text: plan.name);
+      _knownTags = WorkoutPlanService.allTags(plans);
     });
   }
 
@@ -37,6 +40,83 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
     _plan!.name = _nameController!.text.trim();
     _plan!.isExample = false; // bearbeitet = eigener Plan
     await WorkoutPlanService.updatePlan(_plan!);
+  }
+
+  Future<void> _addTag() async {
+    final existing = _plan!.tags.map((e) => e.toLowerCase()).toSet();
+    final suggestions =
+        _knownTags.where((t) => !existing.contains(t.toLowerCase())).toList();
+    String current = '';
+    final tag = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(t('Tag hinzufügen', 'Add tag'),
+            style: TextStyle(color: AppColors.text)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Autocomplete<String>(
+              optionsBuilder: (v) {
+                final q = v.text.trim().toLowerCase();
+                return suggestions.where((s) => s.toLowerCase().contains(q));
+              },
+              onSelected: (v) => Navigator.pop(ctx, v),
+              fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
+                controller: controller,
+                focusNode: focus,
+                autofocus: true,
+                maxLength: 20,
+                style: TextStyle(color: AppColors.text),
+                decoration: InputDecoration(
+                    hintText: t('z. B. Push, Zuhause', 'e.g. Push, Home')),
+                onChanged: (v) => current = v,
+                onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+              ),
+            ),
+            if (suggestions.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(t('Schon verwendet:', 'Already used:'),
+                  style: TextStyle(color: AppColors.t38, fontSize: 12)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final s in suggestions)
+                    ActionChip(
+                      label: Text(s, style: const TextStyle(fontSize: 12)),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.pop(ctx, s),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t('Abbrechen', 'Cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, current.trim()),
+            child: Text(t('Hinzufügen', 'Add')),
+          ),
+        ],
+      ),
+    );
+    if (tag == null || tag.isEmpty) return;
+    if (existing.contains(tag.toLowerCase())) return;
+    // Schreibweise eines schon bekannten Tags übernehmen
+    final known = _knownTags.firstWhere((k) => k.toLowerCase() == tag.toLowerCase(),
+        orElse: () => tag);
+    setState(() {
+      _plan!.tags.add(known);
+      if (!_knownTags.contains(known)) _knownTags.add(known);
+    });
+    await _save();
   }
 
   // onReorderItem liefert newIndex schon passend (ohne -1-Korrektur)
@@ -207,7 +287,7 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
               child: TextField(
                 controller: _nameController,
                 onChanged: (_) => _save(),
@@ -216,6 +296,35 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold),
                 decoration: InputDecoration(labelText: t('Plan-Name', 'Plan name')),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final tag in _plan!.tags)
+                      InputChip(
+                        label: Text(tag, style: const TextStyle(fontSize: 12)),
+                        visualDensity: VisualDensity.compact,
+                        onDeleted: () {
+                          setState(() => _plan!.tags.remove(tag));
+                          _save();
+                        },
+                      ),
+                    if (_plan!.tags.length < 6)
+                      ActionChip(
+                        avatar: Icon(Icons.add, size: 16, color: AppColors.t70),
+                        label: Text(t('Tag', 'Tag'), style: const TextStyle(fontSize: 12)),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _addTag,
+                      ),
+                  ],
+                ),
               ),
             ),
             Expanded(
