@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'exercise.dart';
 import 'json_helpers.dart';
 import '../../../core/supabase_kv.dart';
@@ -10,6 +11,7 @@ class WorkoutPlan {
   /// Vorgefertigter Beispielplan (wird beim ersten Start angelegt)
   bool isExample;
   List<Exercise> exercises;
+  List<String> tags;
 
   WorkoutPlan({
     required this.id,
@@ -17,7 +19,9 @@ class WorkoutPlan {
     this.isFavorite = false,
     this.isExample = false,
     List<Exercise>? exercises,
-  }) : exercises = exercises ?? [];
+    List<String>? tags,
+  })  : exercises = exercises ?? [],
+        tags = tags ?? [];
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -25,6 +29,7 @@ class WorkoutPlan {
         'isFavorite': isFavorite,
         'isExample': isExample,
         'exercises': exercises.map((e) => e.name).toList(),
+        'tags': tags,
       };
 
   factory WorkoutPlan.fromJson(Map<String, dynamic> json) => WorkoutPlan(
@@ -32,9 +37,12 @@ class WorkoutPlan {
         name: json['name'] as String,
         isFavorite: json['isFavorite'] as bool? ?? false,
         isExample: json['isExample'] as bool? ?? false,
+        // Unbekannte Übungen (z. B. aus neuerer App-Version eines Freundes) überspringen
         exercises: (json['exercises'] as List)
-            .map((n) => Exercise.values.byName(n as String))
+            .map((n) => Exercise.values.asNameMap()[n as String])
+            .whereType<Exercise>()
             .toList(),
+        tags: ((json['tags'] as List?) ?? []).map((e) => e as String).toList(),
       );
 }
 
@@ -59,12 +67,14 @@ class WorkoutPlanService {
         name: t('Ganzkörper Einsteiger', 'Full Body Beginner'),
         isExample: true,
         exercises: [Exercise.squats, Exercise.pushups, Exercise.bicepCurls, Exercise.plank],
+        tags: [t('Ganzkörper', 'Full body'), t('Anfänger', 'Beginner')],
       ),
       WorkoutPlan(
         id: 'example_${now + 1}',
         name: t('Beine & Bauch', 'Legs & Core'),
         isExample: true,
         exercises: [Exercise.squats, Exercise.gluteBridge, Exercise.calfRaise, Exercise.mountainClimbers],
+        tags: [t('Beine', 'Legs'), t('Bauch', 'Core'), t('Anfänger', 'Beginner')],
       ),
     ]);
   }
@@ -104,6 +114,54 @@ class WorkoutPlanService {
       await saveAll(plans);
     }
   }
+
+  /// Alle bisher verwendeten Tags (für Vorschläge und Filter), alphabetisch.
+  static List<String> allTags(List<WorkoutPlan> plans) {
+    final map = <String, String>{};
+    for (final p in plans) {
+      for (final tag in p.tags) {
+        map.putIfAbsent(tag.toLowerCase(), () => tag);
+      }
+    }
+    final list = map.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return list;
+  }
+
+  /// Plan eines Freundes als eigenen Plan übernehmen (ohne Herkunftsmarkierung).
+  static Future<WorkoutPlan> copyPlan(WorkoutPlan source) async {
+    final plans = await getAll();
+    final plan = WorkoutPlan(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      name: source.name,
+      exercises: List.of(source.exercises),
+      tags: List.of(source.tags),
+    );
+    plans.add(plan);
+    await saveAll(plans);
+    return plan;
+  }
+
+  /// Pläne eines Freundes (leer, wenn nicht befreundet oder ausgeblendet).
+  static Future<List<WorkoutPlan>> friendPlans(String userId) async {
+    final res = await Supabase.instance.client
+        .rpc('friend_workout_plans', params: {'target': userId});
+    if (res is! List) return [];
+    final out = <WorkoutPlan>[];
+    for (final s in res) {
+      try {
+        final p = WorkoutPlan.fromJson(jsonDecodeSafe(s as String));
+        if (p.exercises.isNotEmpty && !p.isExample) out.add(p);
+      } catch (_) {}
+    }
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
+  }
+
+  static const visibleKey = 'plans_visible_to_friends';
+  static Future<bool> getVisibleToFriends() async =>
+      await SupabaseKV.getBool(visibleKey) ?? true;
+  static Future<void> setVisibleToFriends(bool v) => SupabaseKV.setBool(visibleKey, v);
 
   static Future<void> deletePlan(String id) async {
     final plans = await getAll();
