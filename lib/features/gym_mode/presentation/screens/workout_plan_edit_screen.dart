@@ -35,6 +35,7 @@ class _WorkoutPlanEditScreenState extends State<WorkoutPlanEditScreen> {
   Future<void> _save() async {
     if (_plan == null) return;
     _plan!.name = _nameController!.text.trim();
+    _plan!.isExample = false; // bearbeitet = eigener Plan
     await WorkoutPlanService.updatePlan(_plan!);
   }
 

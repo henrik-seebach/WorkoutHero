@@ -14,8 +14,9 @@ import '../../../legal/privacy_policy_screen.dart';
 import '../../../legal/impressum_screen.dart';
 import '../../../legal/terms_screen.dart';
 import '../../../social/presentation/screens/blocked_users_screen.dart';
-import '../../../onboarding/presentation/screens/intro_tour_screen.dart';
+import '../../../../core/widgets/coach_tour.dart';
 import '../../../../core/l10n.dart';
+import '../../domain/workout_plan.dart';
 import '../../../../core/avatar_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -204,6 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       await NotificationService.cancelAll();
       await HomeWidgetService.clear();
       try {
+        WorkoutPlanService.resetSeedCheck();
         await Supabase.instance.client.auth.signOut();
       } catch (_) {} // Session ist nach dem Löschen ungültig
       if (!mounted) return;
@@ -514,8 +516,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                           leading: Icon(Icons.school_outlined, color: AppColors.t70),
                           title: Text(t('App-Einführung', 'App introduction'), style: TextStyle(color: AppColors.text)),
                           trailing: Icon(Icons.chevron_right, color: AppColors.t38),
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const IntroTourScreen(fromSettings: true))),
+                          onTap: () {
+                            Navigator.of(context).popUntil((r) => r.isFirst);
+                            TourKeys.replay.value++;
+                          },
                         ),
                       ],
                     ),
@@ -614,7 +618,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                       onPressed: () async {
                         await HomeWidgetService.clear();
                         await NotificationService.cancelAll();
-                        await Supabase.instance.client.auth.signOut();
+                        WorkoutPlanService.resetSeedCheck();
+        await Supabase.instance.client.auth.signOut();
                         await _goToLogin();
                       },
                       icon: const Icon(Icons.logout, color: Colors.redAccent),

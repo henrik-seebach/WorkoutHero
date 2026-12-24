@@ -6,6 +6,8 @@ class WorkoutConfig {
   final double weightKg;
   final int targetReps;
   final int restSeconds;
+  /// false = ohne Kamera (Reps selbst eintragen)
+  final bool useCamera;
 
   const WorkoutConfig({
     required this.exercise,
@@ -13,5 +15,6 @@ class WorkoutConfig {
     required this.weightKg,
     required this.targetReps,
     required this.restSeconds,
+    this.useCamera = true,
   });
 }

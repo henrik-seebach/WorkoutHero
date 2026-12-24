@@ -108,7 +108,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
   }
 
   Future<void> _setup() async {
-    final canTrack = await CameraAccess.canTrack();
+    final canTrack = widget.config.useCamera && await CameraAccess.canTrack();
     if (!mounted) return;
     if (!canTrack) {
       setState(() {
