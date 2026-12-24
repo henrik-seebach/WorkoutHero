@@ -16,7 +16,7 @@ class ExerciseInfo {
 }
 
 /// Übungsbilder (Start-/Endposition, Ansicht wie für die Kamera):
-/// assets/exercise_images/<übung_in_snake_case>_<n>.png
+/// `assets/exercise_images/<übung_in_snake_case>_<n>.png`
 List<String> demoImagesFor(Exercise e) {
   final base = e.name.replaceAllMapped(RegExp(r'[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
   final count = switch (e) {

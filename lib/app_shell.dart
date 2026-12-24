@@ -10,7 +10,9 @@ import 'core/user_prefs_service.dart';
 import 'core/widgets/coach_tour.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  /// true nur direkt nach dem Onboarding eines neuen Accounts
+  final bool showTour;
+  const AppShell({super.key, this.showTour = false});
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -35,9 +37,11 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     TourKeys.replay.addListener(_startTour);
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!await UserPrefsService.getFlag(_tourFlag) && mounted) _startTour();
-    });
+    if (widget.showTour) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!await UserPrefsService.getFlag(_tourFlag) && mounted) _startTour();
+      });
+    }
   }
 
   void _startTour() {

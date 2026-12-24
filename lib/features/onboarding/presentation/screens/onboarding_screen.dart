@@ -71,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Navigator.of(context).pop();
     } else {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const AppShell()),
+        MaterialPageRoute(builder: (_) => const AppShell(showTour: true)),
       );
     }
   }
