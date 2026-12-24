@@ -9,6 +9,8 @@ import '../../domain/workout_session.dart';
 import '../../domain/set_result.dart';
 import '../widgets/exercise_info_dialog.dart';
 import '../../../../core/l10n.dart';
+import '../../../../core/camera_access.dart';
+import '../../domain/exercise_tracking_config.dart';
 
 double _weightStep(double current) {
   if (current % 5 == 0) return 2.5;
@@ -32,6 +34,8 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
   int _targetReps = 12;
   int _restSeconds = 120;
   bool _loaded = false;
+  bool _useCamera = true;
+  bool get _canUseCamera => hasTracking(widget.exercise) && !widget.exercise.isTimed;
 
   @override
   void initState() {
@@ -49,12 +53,16 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
   // Zeitübung: alte Rep-Werte (z.B. 12) als zu kurz behandeln
   if (widget.exercise.isTimed && targetReps < 15) targetReps = 30;
   final restSeconds = await SupabaseKV.getInt('${prefix}_restSeconds') ?? 120;
+  // Kamera: letzte Wahl für diese Übung, sonst die allgemeine Einstellung
+  final useCamera = await SupabaseKV.getBool('${prefix}_useCamera') ??
+      await CameraAccess.getEnabledPref();
   if (mounted) {
     setState(() {
       _sets = sets;
       _weight = weight;
       _targetReps = targetReps;
       _restSeconds = restSeconds;
+      _useCamera = useCamera;
       _loaded = true;
     });
   }
@@ -66,6 +74,7 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
   await SupabaseKV.setDouble('${prefix}_weight', _weight);
   await SupabaseKV.setInt('${prefix}_targetReps', _targetReps);
   await SupabaseKV.setInt('${prefix}_restSeconds', _restSeconds);
+  if (_canUseCamera) await SupabaseKV.setBool('${prefix}_useCamera', _useCamera);
 }
 
   Future<void> _editWeightManually() async {
@@ -217,6 +226,44 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        if (_canUseCamera)
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.t12),
+            ),
+            child: SwitchListTile(
+              secondary: Icon(
+                  _useCamera ? Icons.videocam_outlined : Icons.videocam_off_outlined,
+                  color: _useCamera ? AppColors.cyan : AppColors.t38),
+              title: Text(t('Kamera-Tracking', 'Camera tracking'),
+                  style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                  _useCamera
+                      ? t('Wiederholungen werden automatisch gezählt', 'Reps are counted automatically')
+                      : t('Ohne Kamera: Wiederholungen nach dem Satz eintragen', 'Without camera: enter reps after each set'),
+                  style: TextStyle(color: AppColors.t54, fontSize: 12)),
+              value: _useCamera,
+              activeThumbColor: AppColors.purple,
+              onChanged: (v) async {
+                if (v && !await CameraAccess.canTrack()) {
+                  // Kamera erlauben bzw. in den Einstellungen einschalten
+                  final granted = await CameraAccess.request();
+                  if (!granted) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+                        content: Text(t('Kamera ist nicht erlaubt. Du kannst sie in den Handy-Einstellungen freigeben.',
+                            'Camera access is not allowed. You can enable it in your phone settings.'))));
+                    return;
+                  }
+                  await CameraAccess.setEnabledPref(true);
+                }
+                if (mounted) setState(() => _useCamera = v);
+              },
+            ),
+          ),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
@@ -236,6 +283,7 @@ class _SetConfigScreenState extends State<SetConfigScreen> {
                       weightKg: _weight,
                       targetReps: _targetReps,
                       restSeconds: _restSeconds,
+                      useCamera: _canUseCamera && _useCamera,
                     ),
                     session: widget.session,
                   ),

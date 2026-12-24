@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/user_prefs_service.dart';
-import 'intro_tour_screen.dart';
+import '../../../../app_shell.dart';
 import '../../../../core/l10n.dart';
 
 const _experienceOptions = ['Anfänger', 'Fortgeschritten', 'Profi'];
@@ -71,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Navigator.of(context).pop();
     } else {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const IntroTourScreen()),
+        MaterialPageRoute(builder: (_) => const AppShell()),
       );
     }
   }

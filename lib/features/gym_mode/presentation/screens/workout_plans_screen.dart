@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/coach_tour.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_plan.dart';
 import 'workout_plan_edit_screen.dart';
@@ -124,6 +125,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
         title: Text(t('Trainingspläne', 'Workout plans')),
         actions: [
           IconButton(
+            key: TourKeys.createPlan,
             icon: const Icon(Icons.add),
             onPressed: _createPlan,
           ),
@@ -167,13 +169,36 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        plan.name,
-                                        style: TextStyle(
-                                          color: AppColors.text,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              plan.name,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: AppColors.text,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                          ),
+                                          if (plan.isExample) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.cyan.withValues(alpha: 0.15),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(t('BEISPIEL', 'EXAMPLE'),
+                                                  style: TextStyle(
+                                                      color: AppColors.cyan,
+                                                      fontSize: 10,
+                                                      fontWeight: FontWeight.bold,
+                                                      letterSpacing: 1)),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                       const SizedBox(height: 4),
                                       Text(

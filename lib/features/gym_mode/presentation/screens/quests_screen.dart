@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/coach_tour.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/workout_history.dart';
 import '../../domain/xp_service.dart';
@@ -123,11 +124,14 @@ if (result.leveledUp) LevelUpNotifier.trigger(result.newLevel);
                         fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  for (final quest in weeklyQuests) ...[
-                    _QuestCard(
-                      quest: quest,
-                      progress: quest.progressFn(_weekEntries),
-                      animate: _animateBars,
+                  for (final (i, quest) in weeklyQuests.indexed) ...[
+                    Container(
+                      key: i == 0 ? TourKeys.firstQuest : null,
+                      child: _QuestCard(
+                        quest: quest,
+                        progress: quest.progressFn(_weekEntries),
+                        animate: _animateBars,
+                      ),
                     ),
                     const SizedBox(height: 12),
                   ],
