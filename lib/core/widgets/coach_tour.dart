@@ -73,24 +73,31 @@ class _CoachTourOverlayState extends State<CoachTourOverlay> {
   @override
   void initState() {
     super.initState();
-    _enter();
+    // Erst nach dem ersten Frame starten (nicht während des Builds die Seite wechseln)
+    WidgetsBinding.instance.addPostFrameCallback((_) => _enter());
   }
 
   Future<void> _enter() async {
+    if (!mounted) return;
     setState(() => _ready = false);
     final step = widget.steps[_i];
-    if (step.page != null && widget.onPage != null) {
-      await widget.onPage!(step.page!);
-    }
-    // Ziel kann erst nach dem Laden der Seite existieren -> kurz warten
     Rect? r;
-    for (var tries = 0; tries < 15; tries++) {
-      await Future.delayed(const Duration(milliseconds: 100));
-      if (!mounted) return;
-      r = step.target?.call();
-      if (step.target == null || r != null) break;
+    try {
+      if (step.page != null && widget.onPage != null) {
+        await widget.onPage!(step.page!);
+      }
+      // Ziel kann erst nach dem Laden der Seite existieren -> kurz warten
+      for (var tries = 0; tries < 15; tries++) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        if (!mounted) return;
+        r = step.target?.call();
+        if (step.target == null || r != null) break;
+      }
+    } catch (e) {
+      debugPrint('CoachTour: $e');
     }
     if (!mounted) return;
+    // Ohne Ziel wird die Blase einfach mittig angezeigt
     setState(() {
       _rect = r?.inflate(6);
       _ready = true;
